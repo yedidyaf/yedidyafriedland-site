@@ -42,7 +42,11 @@ CI (`.github/workflows/ci.yml`) runs all of the above on every push and pull req
   marked `noindex` so it does not compete with the Vercel site.
 - **Production:** Vercel project `yedidyafriedland`, on its free `*.vercel.app` address (no custom
   domain by choice). Canonical URLs, sitemap and og:image come from `VERCEL_PROJECT_PRODUCTION_URL`.
-  For visitor counts set `PUBLIC_CF_BEACON_TOKEN=<token from Cloudflare Web Analytics>` (cookieless).
+  Visitor counts: Vercel Web Analytics (cookieless, anonymous), on by itself in production builds once
+  Analytics is enabled in the Vercel dashboard (project > Analytics > Enable). See `src/lib/analytics.ts`:
+  language and chapter come from page paths, and each exam is counted as a virtual page
+  `/exam/<lang>/<mode>/[<chapter>/[<topic>/]]`. Custom events (`exam_start`, `question_type`) need
+  the Vercel Pro plan; turn them on with `PUBLIC_VERCEL_CUSTOM_EVENTS=1`.
 - **Contact:** LinkedIn and `SITE.email` in `src/site.ts`.
 
 ## Environment variables
@@ -52,6 +56,8 @@ CI (`.github/workflows/ci.yml`) runs all of the above on every push and pull req
 | `SITE_URL` | Vercel production address (fallback `https://yedidyafriedland.vercel.app`) | canonical URLs, sitemap, og:image |
 | `BASE_PATH` | `/` | sub-path hosting (GitHub Pages preview) |
 | `PUBLIC_CF_BEACON_TOKEN` | empty | Cloudflare Web Analytics; no script when empty |
+| `PUBLIC_ANALYTICS` | `vercel` on Vercel production, else empty | `vercel` loads Vercel Web Analytics; set empty to turn it off |
+| `PUBLIC_VERCEL_CUSTOM_EVENTS` | empty | `1` sends custom events (needs Vercel Pro) |
 | `PUBLIC_NOINDEX` | empty | `1` adds `noindex` to every page |
 | `PUBLIC_GOOGLE_SITE_VERIFICATION` | empty | Search Console HTML-tag token (only if not verifying by DNS) |
 

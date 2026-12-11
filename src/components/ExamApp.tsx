@@ -15,6 +15,7 @@ import { isComplete, isCorrect, type Answer } from '../lib/scoring';
 import { load, pushExam, recordAnswer, storageAvailable, update, type ActiveExam, type ExamMode, type ExamSummary } from '../lib/storage';
 import { bilingual } from '../lib/text';
 import { href } from '../lib/url';
+import { trackExamView, trackQuestionType } from '../lib/analytics';
 import type { ClientQuestion, LanguageIndex } from '../lib/types';
 
 type Phase =
@@ -149,16 +150,25 @@ export default function ExamApp() {
           if (!summary) return setPhase({ kind: 'empty', message: 'המבחן הזה לא נמצא בהיסטוריה של הדפדפן הזה.' });
           const chapters = [...new Set((summary.answers ?? []).map((a) => chapterOf(a.q)))];
           setData(await loadQuestions(summary.lang, chapters));
+          trackExamView(summary.lang, 'results');
           return setPhase({ kind: 'results', summary });
         }
         const existing = state.activeExam;
         if (!p.get('mode')) {
           if (!existing) return setPhase({ kind: 'empty', message: 'אין מבחן פתוח כרגע. בחרו נושא או מבחן חדש מעמוד השפה.' });
+          trackExamView(existing.lang, 'resume');
           return resume(existing);
         }
         const built = await buildFromParams(p);
         if ('empty' in built) return setPhase({ kind: 'empty', message: built.empty, lang: built.lang });
         setData(built.loaded);
+        const mode = p.get('mode') ?? '';
+        trackExamView(
+          built.exam.lang,
+          mode,
+          mode === 'topic' || mode === 'chapter' ? p.get('chapter') ?? undefined : undefined,
+          mode === 'topic' ? p.get('topic') ?? undefined : undefined,
+        );
         if (existing && existing.questionIds.some((id) => !(existing.answers[id] === undefined))) {
           return setPhase({ kind: 'conflict', pending: built.exam, existing });
         }
@@ -331,6 +341,7 @@ function Runner(props: {
 
   const setAnswer = (a: Answer) => {
     if (instant && checked) return;
+    trackQuestionType(exam.id, exam.lang, q.type);
     change((ex) => (ex.answers[id] = a));
   };
 

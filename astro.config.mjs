@@ -11,6 +11,8 @@ const env = process.env;
 const vercelHost =
   env.VERCEL_ENV === 'production' ? env.VERCEL_PROJECT_PRODUCTION_URL : env.VERCEL_BRANCH_URL || env.VERCEL_URL;
 if (env.VERCEL_ENV === 'preview' && !env.PUBLIC_NOINDEX) env.PUBLIC_NOINDEX = '1';
+// Vercel Web Analytics (cookieless, anonymous) on production only, so previews do not use the free quota.
+if (env.VERCEL_ENV === 'production' && env.PUBLIC_ANALYTICS === undefined) env.PUBLIC_ANALYTICS = 'vercel';
 const site = env.SITE_URL || (vercelHost ? `https://${vercelHost}` : 'https://yedidyafriedland.vercel.app');
 const base = process.env.BASE_PATH || '/';
 
