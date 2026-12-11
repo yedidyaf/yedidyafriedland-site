@@ -82,6 +82,12 @@ const ld = [
     {SITE.cfBeaconToken && (
       <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: SITE.cfBeaconToken })}></script>
     )}
+    {import.meta.env.PUBLIC_ANALYTICS === 'vercel' && (
+      <script>
+        import { initAnalytics } from '../lib/analytics';
+        initAnalytics();
+      </script>
+    )}
     <style is:global>
       .skip { position: absolute; inset-inline-start: 8px; top: -60px; background: var(--primary); color: var(--on-primary); padding: 8px 12px; border-radius: 8px; z-index: 100; }
       .skip:focus { top: 8px; }
