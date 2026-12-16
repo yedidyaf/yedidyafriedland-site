@@ -212,8 +212,16 @@ export const ClassSchema = z.object({
   lang: slug,
   /** One or two Hebrew sentences shown under the title. */
   description_he: z.string().min(10),
-  /** Topics the class has learned, in teaching order. The last one is the current topic. */
-  topics: z.array(topicRef).min(1),
+  /**
+   * Topics the class has learned, in teaching order. The last one is the current topic.
+   * An entry may carry its own summary_he, in the class's words, instead of the site's.
+   */
+  topics: z.array(z.union([topicRef, z.object({ ref: topicRef, summary_he: z.string().min(10) }).strict()])).min(1),
+  /**
+   * Features the class has not learned yet (ids from src/lib/concepts.ts). Questions that
+   * use them are left out of the class page and its practice sets.
+   */
+  exclude: z.array(z.string()).optional(),
   /** Optional Hebrew note about what is coming, e.g. "מבחן על תנאים ולולאות בשבוע הבא". */
   note_he: z.string().min(5).optional(),
   /** YYYY-MM-DD of the last position update. */

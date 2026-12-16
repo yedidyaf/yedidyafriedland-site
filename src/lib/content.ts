@@ -22,6 +22,7 @@ import {
   orderLines,
 } from './schema';
 import { unitLines } from './scoring';
+import { CONCEPT_IDS, questionConcepts } from './concepts';
 
 export interface LoadedTopic extends TopicMeta {
   questions: Question[];
@@ -238,6 +239,7 @@ export interface LoadedClassTopic {
   title_he: string;
   title_en: string;
   summary_he: string;
+  /** questions the class can practise (without excluded concepts) */
   questionCount: number;
 }
 export interface LoadedClass extends Omit<ClassMeta, 'topics'> {
@@ -270,9 +272,13 @@ export function loadClasses(langs: LoadedLanguage[], dir = CONTENT_DIR): LoadedC
       problems.push(`${rel}: language "${c.lang}" does not exist`);
       continue;
     }
-    if (new Set(c.topics).size !== c.topics.length) problems.push(`${rel}: a topic is listed twice`);
+    const refs = c.topics.map((t) => (typeof t === 'string' ? t : t.ref));
+    if (new Set(refs).size !== refs.length) problems.push(`${rel}: a topic is listed twice`);
+    for (const x of c.exclude ?? []) if (!(CONCEPT_IDS as string[]).includes(x)) problems.push(`${rel}: exclude "${x}" is not one of: ${CONCEPT_IDS.join(', ')}`);
+    const excluded = new Set(c.exclude ?? []);
     const topics: LoadedClassTopic[] = [];
-    for (const ref of c.topics) {
+    for (const entry of c.topics) {
+      const ref = typeof entry === 'string' ? entry : entry.ref;
       const [chId, tId] = ref.split('/');
       const ch = lang.chapters.find((x) => x.id === chId);
       const t = ch?.topics.find((x) => x.id === tId);
@@ -280,7 +286,9 @@ export function loadClasses(langs: LoadedLanguage[], dir = CONTENT_DIR): LoadedC
         problems.push(`${rel}: topic "${ref}" does not exist in ${c.lang}/language.yaml`);
         continue;
       }
-      topics.push({ chapter: chId, topic: tId, title_he: t.title_he, title_en: t.title_en, summary_he: t.summary_he, questionCount: t.questions.length });
+      const questionCount = t.questions.filter((q) => !questionConcepts(q).some((x) => excluded.has(x))).length;
+      const summary_he = typeof entry === 'string' ? t.summary_he : entry.summary_he;
+      topics.push({ chapter: chId, topic: tId, title_he: t.title_he, title_en: t.title_en, summary_he, questionCount });
     }
     out.push({ ...c, langTitle_he: lang.title_he, langTitle_en: lang.title_en, topics });
   }

@@ -13,10 +13,12 @@ const current = cls.topics.at(-1)!;
 // earlier topics, most recent first
 const earlier = cls.topics.slice(0, -1).reverse();
 const total = cls.topics.reduce((n, t) => n + t.questionCount, 0);
+// questions that use what the class has not learned yet are left out
+const skip = cls.exclude?.length ? `&skip=${cls.exclude.join(',')}` : '';
 const topicUrl = (t: (typeof cls.topics)[number], count: number, feedback = 'instant') =>
-  href(`/exam/?lang=${cls.lang}&mode=topic&chapter=${t.chapter}&topic=${t.topic}&count=${count}&feedback=${feedback}`);
+  href(`/exam/?lang=${cls.lang}&mode=topic&chapter=${t.chapter}&topic=${t.topic}&count=${count}&feedback=${feedback}${skip}`);
 const refs = cls.topics.map((t) => `${t.chapter}/${t.topic}`).join(',');
-const reviewUrl = (count: number, feedback = 'instant') => href(`/exam/?lang=${cls.lang}&mode=mixed&topics=${refs}&count=${count}&feedback=${feedback}`);
+const reviewUrl = (count: number, feedback = 'instant') => href(`/exam/?lang=${cls.lang}&mode=mixed&topics=${refs}&count=${count}&feedback=${feedback}${skip}`);
 const pageTitle = `${bilingual(cls.title_he, cls.title_en)} - תרגול ${cls.langTitle_en}`;
 const updated = cls.updated.split('-').reverse().join('.');
 ---
@@ -31,7 +33,7 @@ const updated = cls.updated.split('-').reverse().join('.');
 
     <section class="current" aria-labelledby="cur-title">
       <p class="eyebrow">עכשיו לומדים</p>
-      <h2 id="cur-title"><a href={href(`/${cls.lang}/${current.chapter}/${current.topic}/`)}><Bi he={current.title_he} en={current.title_en} /></a></h2>
+      <h2 id="cur-title"><Bi he={current.title_he} en={current.title_en} /></h2>
       <p class="muted">{bidi(current.summary_he)}</p>
       <div class="row-actions">
         <a class="btn lg" href={topicUrl(current, 10)}>תרגול: 10 שאלות</a>
@@ -56,7 +58,7 @@ const updated = cls.updated.split('-').reverse().join('.');
           {earlier.map((t) => (
             <li>
               <div class="toc-head">
-                <h3><a href={href(`/${cls.lang}/${t.chapter}/${t.topic}/`)}><Bi he={t.title_he} en={t.title_en} /></a></h3>
+                <h3><Bi he={t.title_he} en={t.title_en} /></h3>
               </div>
               <p class="toc-desc muted">{bidi(t.summary_he)}</p>
               <div class="toc-row">

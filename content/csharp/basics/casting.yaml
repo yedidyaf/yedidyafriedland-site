@@ -243,3 +243,127 @@
     Console.WriteLine(whole + " " + Math.Round(average, 2));
   output: "8 8.33"
   explanation: "`sum / 3` בין שני `int` היה נותן 8 בלי שבר. ההמרה המפורשת (Explicit Cast) `(double)sum` הופכת את החילוק לעשרוני: 25 / 3 = 8.333... אחר כך `(int)average` חותך את השבר ונותן 8. כל שורה משתמשת בתוצאה של השורה שלפניה, ולכן הסדר קבוע."
+
+- id: cs.basics.casting.024
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    double price = 12.75;
+    int shekels = (int)price;
+    int agorot = (int)(price * 100) % 100;
+    Console.WriteLine(shekels + " " + agorot);
+  options: ["12 75", "12 0", "13 75", "12.75 75"]
+  answer: 0
+  explanation: "`(int)price` חותך את החלק העשרוני ונותן 12. כדי לקבל את האגורות כופלים ב-100 (1275), ממירים ל-`int`, ולוקחים את השארית בחלוקה ב-100, כלומר 75. הסוגריים סביב `price * 100` חשובים: ההמרה צריכה לחול על המכפלה כולה."
+  optionExplanations:
+    "1": "0 היה יוצא מ-`(int)price % 100` בלי הכפל ב-100. כאן קודם כופלים, ורק אז ממירים."
+    "2": "המרה ל-`int` חותכת, היא לא מעגלת. 12.75 הופך ל-12."
+    "3": "`shekels` הוא `int`, ולכן הוא לא יכול להכיל 12.75."
+
+- id: cs.basics.casting.025
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int a = 7, b = 2;
+    double r1 = a / b;
+    double r2 = (double)a / b;
+    double r3 = (double)(a / b);
+    Console.WriteLine(r1 + " " + r2 + " " + r3);
+  options: ["3 3.5 3", "3.5 3.5 3.5", "3 3.5 3.5", "3.5 3.5 3"]
+  answer: 0
+  explanation: "מה שקובע הוא מתי קורית ההמרה. ב-`r1` החילוק שלם (3), ורק התוצאה נשמרת ב-`double`. ב-`r2` ההמרה של `a` קורית לפני החילוק, ולכן 3.5. ב-`r3` הסוגריים מחשבים קודם את החילוק השלם, 3, ורק אז ממירים, ולכן 3."
+  optionExplanations:
+    "1": "שמירה במשתנה `double` לא משנה חישוב שכבר הסתיים: `a / b` הוא 3."
+    "2": "ב-`r3` הסוגריים גורמים לחילוק השלם לקרות לפני ההמרה."
+    "3": "ב-`r1` שני האגפים `int`, ולכן החילוק שלם."
+
+- id: cs.basics.casting.026
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    double avg = 87.9;
+    int rounded = (int)avg;
+    Console.WriteLine(rounded);
+  options: ["87", "88", "87.9", "שגיאת קומפילציה"]
+  answer: 0
+  explanation: "המרה מפורשת ל-`int` חותכת (Truncation) את החלק העשרוני ולא מעגלת. לכן 87.9 הופך ל-87."
+  optionExplanations:
+    "1": "88 הוא עיגול. `(int)` לא מעגל, הוא פשוט זורק את מה שאחרי הנקודה."
+    "2": "`rounded` הוא `int`, ולכן לא יכול להכיל 87.9."
+    "3": "המרה מפורשת מ-`double` ל-`int` מותרת, ולכן הקוד מתקמפל."
+
+- id: cs.basics.casting.027
+  type: bug
+  difficulty: 2
+  prompt: "הקוד אמור להדפיס את הממוצע של 4 ציונים שסכומם 17, כלומר `4.25`. בפועל מודפס `4`. איזו שורה צריך לתקן?"
+  code: |
+    int sum = 17;
+    int count = 4;
+    double avg = (double)(sum / count);
+    Console.WriteLine(avg);
+  answer: 3
+  explanation: "הסוגריים גורמים לחילוק `sum / count` לקרות קודם, כחילוק שלם, ורק את התוצאה 4 ממירים ל-`double`. צריך להמיר את אחד האגפים לפני החילוק: `(double)sum / count`."
+  fixed: |
+    int sum = 17;
+    int count = 4;
+    double avg = (double)sum / count;
+    Console.WriteLine(avg);
+
+- id: cs.basics.casting.028
+  type: output
+  difficulty: 1
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int total = int.Parse(Console.ReadLine());
+    int count = int.Parse(Console.ReadLine());
+    Console.WriteLine(total / count);
+    Console.WriteLine((double)total / count);
+  input: |
+    10
+    4
+  options: ["2\n2.5", "2.5\n2.5", "2\n2", "2.5\n2"]
+  answer: 0
+  explanation: "`int.Parse` ממיר את הקלט, שמגיע כטקסט, למספר שלם. בשורה הראשונה שני האגפים `int`, ולכן החילוק שלם: 2. בשורה השנייה `(double)total` הופך את החילוק לממשי: 2.5."
+  optionExplanations:
+    "1": "בשורה הראשונה אין המרה, ולכן חילוק של שני `int` נותן 2."
+    "2": "בשורה השנייה ההמרה ל-`double` קורית לפני החילוק."
+    "3": "הסדר הפוך: ההמרה נמצאת בשורה השנייה."
+
+- id: cs.basics.casting.029
+  type: single
+  difficulty: 1
+  prompt: "נתונים `int a = 5, b = 2;`. איזה ביטוי ערכו 2.5?"
+  options: ["`(double)a / b`", "`(double)(a / b)`", "`a / b`", "`(int)(a / 2.0)`"]
+  answer: 0
+  explanation: "כדי לקבל חילוק ממשי, ממירים את אחד האגפים ל-`double` לפני החילוק. `(double)a` הוא 5.0, ו-5.0 / 2 הוא 2.5."
+  optionExplanations:
+    "1": "הסוגריים מחשבים קודם `a / b` כחילוק שלם, 2, ורק אז ממירים: 2."
+    "2": "שני האגפים `int`, ולכן החילוק שלם: 2."
+    "3": "`a / 2.0` הוא 2.5, אבל `(int)` חותך אותו ל-2."
+
+- id: cs.basics.casting.030
+  type: truefalse
+  difficulty: 1
+  prompt: "הביטוי `(int)9.99` שווה 10."
+  answer: false
+  explanation: "המרה ל-`int` חותכת את החלק העשרוני ולא מעגלת, ולכן `(int)9.99` הוא 9. זה נכון גם כשהחלק העשרוני קרוב מאוד ל-1."
+
+- id: cs.basics.casting.031
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    double hours = 2.75;
+    int h = (int)hours;
+    int minutes = (int)((hours - h) * 60);
+    Console.WriteLine(h + ":" + minutes);
+  options: ["2:45", "2:75", "3:45", "2:0"]
+  answer: 0
+  explanation: "`(int)hours` חותך ל-2 שעות שלמות. `hours - h` הוא החלק העשרוני, 0.75 שעה, וכפול 60 זה 45 דקות. ההמרה ל-`int` נעשית אחרי הכפל, בזכות הסוגריים."
+  optionExplanations:
+    "1": "0.75 הוא חלק משעה, לא דקות. צריך לכפול ב-60."
+    "2": "`(int)` חותך את 2.75 ל-2, הוא לא מעגל ל-3."
+    "3": "ההמרה ל-`int` חלה על המכפלה כולה, 45, ולא רק על 0.75."

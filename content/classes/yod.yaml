@@ -1,17 +1,39 @@
 # The position of a class on the site. How to update it: docs/CLASSES.md
+# Keep it to what the class's own materials teach (the class thread and its files).
 id: yod
 title_he: כיתה י׳
 title_en: Grade 10
 lang: csharp
 description_he: תרגול C# לפי החומר שלמדנו בכיתה. הנושא שאנחנו לומדים עכשיו מופיע ראשון, ואחריו כל מה שכבר למדנו.
-# learned topics in teaching order; the LAST one is the current topic
+# learned topics in teaching order; the LAST one is the current topic.
+# summary_he: what the class learned in this topic, in the class's words.
 topics:
-  - basics/variables
-  - basics/value-types
-  - basics/operators
-  - basics/console-io
-  - basics/casting
-  - control-flow/conditions
-  - control-flow/loops
-note_he: מתכוננים למבחן על המרות, תנאים ולולאות. תרגלו לולאת זקיף, פירוק מספר לספרות, מונה, צובר ומקסימום, ולולאות מקוננות.
+  - ref: basics/variables
+    summary_he: הצהרה על משתנים, השמה, ומשתנה שחייב לקבל ערך לפני השימוש בו.
+  - ref: basics/value-types
+    summary_he: הטיפוסים int, double ו-bool, ומה כל אחד מהם יכול להכיל.
+  - ref: basics/operators
+    summary_he: פעולות חשבון, חילוק שלם מול חילוק ממשי, שארית %, השוואות, &&, || ו-!, וסדר הפעולות.
+  - ref: basics/console-io
+    summary_he: קלט עם Console.ReadLine ו-int.Parse, ופלט עם Console.WriteLine ו-Console.Write.
+  - ref: basics/casting
+    summary_he: המרה ל-double לפני חילוק, המרה ל-int שחותכת את החלק העשרוני, ו-int.Parse.
+  - ref: control-flow/conditions
+    summary_he: if, else if ו-else, תנאים מקוננים, ותנאים מורכבים עם && ו-||.
+  - ref: control-flow/loops
+    summary_he: for ו-while, מונה וצובר, לולאה עם זקיף, פירוק מספר לספרות, מקסימום, דגל, ולולאות מקוננות.
+# not learned yet (ids from src/lib/concepts.ts): questions that use these are hidden from the class
+exclude:
+  - do-while
+  - switch
+  - break-continue
+  - foreach
+  - char
+  - string
+  - const
+  - math
+  - int-limits
+  - increment-expression
+  - other-numeric-types
+note_he: מתכוננים למבחן על המרות, תנאים ולולאות. תרגלו לולאה עם זקיף, פירוק מספר לספרות, מונה, צובר ומקסימום, דגל ולולאות מקוננות.
 updated: 2026-12-16

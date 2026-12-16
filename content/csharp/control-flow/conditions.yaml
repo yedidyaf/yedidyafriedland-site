@@ -608,14 +608,16 @@
   difficulty: 1
   prompt: "הקוד אמור להדפיס `Invalid` לציון שמחוץ לטווח 0 עד 100. עבור הציון 120 הוא מדפיס `OK`. איזו שורה צריך לתקן?"
   code: |
+    Console.WriteLine("Enter a grade:");
     int grade = int.Parse(Console.ReadLine());
     if (grade < 0 && grade > 100)
         Console.WriteLine("Invalid");
     else
         Console.WriteLine("OK");
-  answer: 2
+  answer: 3
   explanation: "אף מספר לא קטן מ-0 וגם גדול מ-100 בבת אחת, ולכן תנאי עם `&&` אף פעם לא מתקיים. ציון לא תקין הוא ציון שקטן מ-0 **או** גדול מ-100: `grade < 0 || grade > 100`."
   fixed: |
+    Console.WriteLine("Enter a grade:");
     int grade = int.Parse(Console.ReadLine());
     if (grade < 0 || grade > 100)
         Console.WriteLine("Invalid");
@@ -667,13 +669,15 @@
   difficulty: 1
   prompt: "קנייה של 200 ש״ח ומעלה מקבלת 10% הנחה. עבור קנייה של 200 בדיוק מודפס `200` במקום `180`. איזו שורה צריך לתקן?"
   code: |
+    Console.WriteLine("Enter the total:");
     double total = double.Parse(Console.ReadLine());
     if (total > 200)
         total = total * 0.9;
     Console.WriteLine(total);
-  answer: 2
+  answer: 3
   explanation: "«200 ומעלה» כולל את 200, אבל `>` לא כולל שוויון. צריך `total >= 200`. בכל תנאי עם גבול כדאי לבדוק את ערך הגבול עצמו."
   fixed: |
+    Console.WriteLine("Enter the total:");
     double total = double.Parse(Console.ReadLine());
     if (total >= 200)
         total = total * 0.9;
@@ -830,3 +834,51 @@
     "1": "59 הוא רק החיתוך. התנאי מוסיף 1 כשהחלק העשרוני הוא חצי ומעלה."
     "2": "`shekels` הוא `int`, ולכן לא יכול להכיל 59.9."
     "3": "אין כאן חיסור של 0.5. התנאי רק משווה את החלק העשרוני ל-0.5."
+
+- id: cs.control-flow.conditions.051
+  type: output
+  difficulty: 3
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int grams = int.Parse(Console.ReadLine());
+    int price = 20;
+    if (grams > 2000)
+    {
+        int extra = grams - 2000;
+        int units = extra / 250;
+        if (extra % 250 != 0)
+            units++;
+        price = price + units * 3;
+    }
+    Console.WriteLine(price);
+  input: |
+    2600
+  options: ["29", "26", "20", "27"]
+  answer: 0
+  explanation: "המשקל הנוסף הוא 600 גרם. `600 / 250` בחילוק שלם הוא 2, ונשארת שארית של 100, ולכן `units` גדל ל-3. כך מעגלים כלפי מעלה «כל 250 גרם או חלק מהם»: 20 + 3 × 3 = 29."
+  optionExplanations:
+    "1": "26 סופר רק 2 יחידות. השארית 100 היא «חלק מ-250», ולכן מוסיפים יחידה."
+    "2": "2600 גדול מ-2000, ולכן הבלוק של התנאי רץ."
+    "3": "המחיר הוא מספר שלם של יחידות כפול 3, ולא חישוב לפי גרם."
+
+- id: cs.control-flow.conditions.052
+  type: output
+  difficulty: 2
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int grade = int.Parse(Console.ReadLine());
+    if (grade >= 55)
+        Console.WriteLine("Pass");
+    else if (grade >= 90)
+        Console.WriteLine("Excellent");
+    else
+        Console.WriteLine("Fail");
+  input: |
+    95
+  options: ["Pass", "Excellent", "Pass\nExcellent", "Fail"]
+  answer: 0
+  explanation: "בשרשרת `else if` רץ רק הענף הראשון שהתנאי שלו מתקיים. `95 >= 55` מתקיים כבר בבדיקה הראשונה, ולכן `Excellent` לא יודפס לעולם, לאף ציון. בשרשרת כזו בודקים מהסף הגבוה לנמוך: קודם 90, ורק אחר כך 55."
+  optionExplanations:
+    "1": "התנאי `grade >= 90` נבדק רק אם התנאי הראשון נכשל, וכאן הוא מתקיים."
+    "2": "בשרשרת `else if` רץ לכל היותר ענף אחד."
+    "3": "95 גדול מ-55, ולכן ה-`else` לא רץ."

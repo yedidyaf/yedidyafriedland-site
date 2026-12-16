@@ -1,6 +1,7 @@
 /** Turns loaded content into the JSON shapes the browser uses. Build-time only. */
 import { prepareLine } from './codewrap';
 import { highlightLines } from './highlight';
+import { questionConcepts } from './concepts';
 import type { LoadedLanguage, LoadedChapter } from './content';
 import type { ChapterData, ClientQuestion, LanguageIndex } from './types';
 
@@ -36,6 +37,8 @@ export function labelSource(label: string, hl: string): string {
 
 export async function clientQuestion(q: LoadedChapter['topics'][number]['questions'][number], chapter: string, topic: string, hl: string): Promise<ClientQuestion> {
   const cq: ClientQuestion = { ...q, chapter, topic };
+  const concepts = questionConcepts(q);
+  if (concepts.length) cq.concepts = concepts;
   if ('code' in q && q.code) cq.codeHtml = await highlightLines(q.code, hl);
   if (q.type === 'cleaner') cq.optionsHtml = await Promise.all(q.options.map((o) => highlightLines(o, hl)));
   // multi-line options of prose types are code snippets: keep their line breaks and indentation

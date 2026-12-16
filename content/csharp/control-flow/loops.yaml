@@ -359,7 +359,7 @@
     -1
   options: ["2 14", "4 24", "3 14", "2 10"]
   answer: 0
-  explanation: "זו לולאת זקיף (Sentinel): קולטים ערך אחד לפני הלולאה, בודקים אותו בתנאי, וקולטים את הבא בסוף כל סיבוב. 1- רק עוצר את הלולאה ולא נכנס לחישוב. מתוך 4, 7, 10 ו-3 רק 4 ו-10 זוגיים, ולכן המונה 2 והצובר 14."
+  explanation: "זו לולאה עם זקיף (Sentinel): קולטים ערך אחד לפני הלולאה, בודקים אותו בתנאי, וקולטים את הבא בסוף כל סיבוב. 1- רק עוצר את הלולאה ולא נכנס לחישוב. מתוך 4, 7, 10 ו-3 רק 4 ו-10 זוגיים, ולכן המונה 2 והצובר 14."
   optionExplanations:
     "1": "המונה והצובר מתעדכנים רק בתוך ה-`if`, כלומר רק למספרים זוגיים."
     "2": "1- הוא הזקיף. הלולאה נעצרת לפניו, והוא גם אי-זוגי, כך שאינו נספר."
@@ -484,9 +484,9 @@
     Console.WriteLine(digits);
   options: ["0", "1", "10", "שגיאת קומפילציה"]
   answer: 0
-  explanation: "התנאי `0 > 0` שקר כבר בבדיקה הראשונה, ולכן הגוף לא רץ אף פעם ומודפס 0. אבל למספר 0 יש ספרה אחת. לולאת `do-while` פותרת את זה: הגוף רץ לפחות פעם אחת, ו-0 נספר כספרה."
+  explanation: "התנאי `0 > 0` שקר כבר בבדיקה הראשונה, ולכן הגוף לא רץ אף פעם ומודפס 0. אבל למספר 0 יש ספרה אחת. תוכנית שסופרת ספרות צריכה לטפל ב-0 בנפרד, למשל בתנאי לפני הלולאה."
   optionExplanations:
-    "1": "1 היה מודפס עם `do-while`. לולאת `while` בודקת את התנאי לפני הסיבוב הראשון."
+    "1": "לולאת `while` בודקת את התנאי לפני הסיבוב הראשון, ולכן `digits++` לא רץ אף פעם."
     "3": "הקוד תקין לגמרי. לולאה שלא רצה אף פעם איננה שגיאה."
 
 - id: cs.control-flow.loops.032
@@ -544,7 +544,7 @@
   type: truefalse
   difficulty: 1
   tags: [sentinel]
-  prompt: "בלולאת זקיף (Sentinel), הערך שמסמן את סוף הקלט, למשל 1-, נכלל בחישוב כמו כל ערך אחר."
+  prompt: "בלולאה עם זקיף (Sentinel), הערך שמסמן את סוף הקלט, למשל 1-, נכלל בחישוב כמו כל ערך אחר."
   answer: false
   explanation: "הזקיף רק מסמן שהקלט נגמר. בתבנית הנכונה קולטים לפני הלולאה ובסוף כל סיבוב, והתנאי `while (num != -1)` בודק כל ערך לפני שמשתמשים בו. כך הזקיף עוצר את הלולאה ואף פעם לא נכנס לסכום, למונה או למקסימום."
 
@@ -692,21 +692,25 @@
   prompt: "הקוד אמור לחבר מספרים שנקלטים עד שנקלט 0, ולהדפיס את הסכום. בפועל התוכנית לא מסתיימת אף פעם. איזו שורה צריך לתקן?"
   code: |
     int sum = 0;
+    Console.WriteLine("Enter a number (0 to stop):");
     int num = int.Parse(Console.ReadLine());
     while (num != 0)
     {
         sum += num;
+        Console.WriteLine("Enter a number (0 to stop):");
         int next = int.Parse(Console.ReadLine());
     }
     Console.WriteLine(sum);
-  answer: 6
-  explanation: "הקלט החדש נשמר במשתנה חדש, `next`, ולא ב-`num`. לכן `num` לא משתנה, התנאי `num != 0` נשאר אמת, והלולאה אינסופית (Infinite Loop). בלולאת זקיף הקליטה שבסוף הגוף חייבת לעדכן את המשתנה שהתנאי בודק."
+  answer: 8
+  explanation: "הקלט החדש נשמר במשתנה חדש, `next`, ולא ב-`num`. לכן `num` לא משתנה, התנאי `num != 0` נשאר אמת, והלולאה אינסופית (Infinite Loop). בלולאה עם זקיף הקליטה שבסוף הגוף חייבת לעדכן את המשתנה שהתנאי בודק."
   fixed: |
     int sum = 0;
+    Console.WriteLine("Enter a number (0 to stop):");
     int num = int.Parse(Console.ReadLine());
     while (num != 0)
     {
         sum += num;
+        Console.WriteLine("Enter a number (0 to stop):");
         num = int.Parse(Console.ReadLine());
     }
     Console.WriteLine(sum);
@@ -720,16 +724,18 @@
     int sum = 0;
     for (int i = 1; i <= 4; i++)
     {
+        Console.WriteLine("Enter a grade:");
         sum += int.Parse(Console.ReadLine());
     }
     double avg = sum / 4;
     Console.WriteLine(avg);
-  answer: 6
+  answer: 7
   explanation: "`sum / 4` היא חלוקה בין שני `int`, ולכן התוצאה נחתכת ל-7 עוד לפני שהיא נשמרת ב-`double`. צריך להמיר את אחד האגפים לפני החלוקה: `(double)sum / 4`."
   fixed: |
     int sum = 0;
     for (int i = 1; i <= 4; i++)
     {
+        Console.WriteLine("Enter a grade:");
         sum += int.Parse(Console.ReadLine());
     }
     double avg = (double)sum / 4;
@@ -923,6 +929,7 @@
       int sum = 0;
       for (int i = 1; i <= 10; i++)
       {
+          Console.WriteLine("Enter a number:");
           sum += int.Parse(Console.ReadLine());
       }
       Console.WriteLine(sum);
@@ -931,6 +938,7 @@
       int i = 1;
       while (i <= 10)
       {
+          Console.WriteLine("Enter a number:");
           sum += int.Parse(Console.ReadLine());
           i++;
       }
@@ -938,7 +946,7 @@
   answer: 0
   explanation: "כשידוע מראש כמה פעמים חוזרים, `for` מרכזת את המונה, התנאי והקידום בשורה אחת. כך רואים מיד שהלולאה רצה 10 פעמים, וקשה לשכוח את הקידום."
   optionExplanations:
-    "1": "ב-`while` המונה מוגדר לפני הלולאה ומקודם בסוף הגוף. קל לשכוח את `i++` ולקבל לולאה אינסופית. `while` מתאימה כשמספר הסיבובים לא ידוע, כמו בלולאת זקיף."
+    "1": "ב-`while` המונה מוגדר לפני הלולאה ומקודם בסוף הגוף. קל לשכוח את `i++` ולקבל לולאה אינסופית. `while` מתאימה כשמספר הסיבובים לא ידוע, כמו בלולאה עם זקיף."
 
 - id: cs.control-flow.loops.052
   type: single
@@ -1034,3 +1042,135 @@
     "1": "1234 היה מתקבל מ-`s = s + i`. כאן `i` נכתב לפני `s`."
     "2": "10 הוא סכום המספרים. מחרוזת ומספר מתחברים בשרשור, לא בחיבור."
     "3": "`s` צוברת את כל המספרים, ולא שומרת רק את האחרון."
+
+- id: cs.control-flow.loops.058
+  type: output
+  difficulty: 2
+  tags: [sentinel, max]
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int count = 0, max = 0;
+    int grade = int.Parse(Console.ReadLine());
+    while (grade != -1)
+    {
+        if (grade < 0 || grade > 100)
+            Console.WriteLine("Invalid grade");
+        else
+        {
+            count++;
+            if (grade > max)
+                max = grade;
+        }
+        grade = int.Parse(Console.ReadLine());
+    }
+    Console.WriteLine(count + " " + max);
+  input: |
+    80
+    120
+    95
+    -1
+  options: ["Invalid grade\n2 95", "3 120", "Invalid grade\n3 95", "2 95"]
+  answer: 0
+  explanation: "ציון לא תקין מודפס כהודעה ולא נכנס לחישובים, כי המונה והמקסימום מתעדכנים רק בתוך ה-`else`. נשארים 80 ו-95: המונה 2 והמקסימום 95. הקליטה שבסוף הסיבוב רצה בכל מקרה, גם אחרי ציון לא תקין."
+  optionExplanations:
+    "1": "120 לא תקין. הוא נשאר מחוץ למונה ולמקסימום, כי הם בתוך ה-`else`."
+    "2": "המונה גדל רק בתוך ה-`else`, כלומר רק לציונים תקינים."
+    "3": "120 גדול מ-100, ולכן מודפסת עבורו ההודעה `Invalid grade`."
+
+- id: cs.control-flow.loops.059
+  type: output
+  difficulty: 1
+  tags: [digits, flag]
+  prompt: מה יודפס?
+  code: |
+    int num = 2483;
+    bool allEven = true;
+    while (num > 0)
+    {
+        if (num % 10 % 2 != 0)
+            allEven = false;
+        num = num / 10;
+    }
+    if (allEven)
+        Console.WriteLine("All even");
+    else
+        Console.WriteLine("Not all even");
+  options: ["Not all even", "All even", "All even\nNot all even"]
+  answer: 0
+  explanation: "הדגל מתחיל ב-`true`, ובתוך הלולאה יש רק השמה ל-`false`. כבר בסיבוב הראשון הספרה 3 אי-זוגית, והדגל הופך ל-`false` ונשאר כך, גם אם כל שאר הספרות זוגיות. ההחלטה מה להדפיס באה אחרי הלולאה."
+  optionExplanations:
+    "1": "הספרה 3 אי-זוגית, ודגל שהפך ל-`false` לא חוזר ל-`true`."
+    "2": "ההדפסה נמצאת אחרי הלולאה, ומודפסת רק אחת משתי ההודעות."
+
+- id: cs.control-flow.loops.060
+  type: bug
+  difficulty: 1
+  tags: [digits]
+  prompt: "הקוד אמור להדפיס את סכום הספרות של 482, כלומר `14`. בפועל התוכנית לא מסתיימת אף פעם. איזו שורה צריך לתקן?"
+  code: |
+    int num = 482;
+    int sum = 0;
+    while (num > 0)
+    {
+        sum = sum + num % 10;
+        num = num % 10;
+    }
+    Console.WriteLine(sum);
+  answer: 6
+  explanation: "`num % 10` נותן את ספרת האחדות, 2, ולא מוריד אותה מהמספר. לכן `num` נשאר 2 לתמיד, והתנאי `num > 0` תמיד אמת. כדי להוריד את הספרה שכבר נספרה מחלקים ב-10: `num = num / 10`."
+  fixed: |
+    int num = 482;
+    int sum = 0;
+    while (num > 0)
+    {
+        sum = sum + num % 10;
+        num = num / 10;
+    }
+    Console.WriteLine(sum);
+
+- id: cs.control-flow.loops.061
+  type: output
+  difficulty: 2
+  tags: [nested]
+  prompt: מה יודפס?
+  code: |
+    for (int i = 1; i <= 3; i++)
+    {
+        for (int j = 1; j <= 4; j++)
+        {
+            if (j <= i)
+                Console.Write("#");
+            else
+                Console.Write(".");
+        }
+        Console.WriteLine();
+    }
+  options: ["#...\n##..\n###.", "#\n##\n###", "####\n####\n####", "...#\n..##\n.###"]
+  answer: 0
+  explanation: "בכל שורה הלולאה הפנימית רצה 4 פעמים, ולכן כל שורה באורך 4 תווים. התנאי `j <= i` קובע כמה מהם יהיו `#`: בשורה הראשונה אחד, בשנייה שניים ובשלישית שלושה. שאר המקומות בשורה הם נקודות."
+  optionExplanations:
+    "1": "הלולאה הפנימית רצה תמיד 4 פעמים, וכשהתנאי לא מתקיים מודפסת נקודה."
+    "2": "התנאי `j <= i` מתקיים רק עבור חלק מהערכים של `j`."
+    "3": "`j` מתחיל מ-1, ולכן ה-`#` מודפסים בתחילת השורה, משמאל."
+
+- id: cs.control-flow.loops.062
+  type: output
+  difficulty: 2
+  tags: [digits]
+  prompt: מה יודפס?
+  code: |
+    int num = 3400;
+    int rev = 0;
+    while (num > 0)
+    {
+        rev = rev * 10 + num % 10;
+        num = num / 10;
+    }
+    Console.WriteLine(rev);
+  options: ["43", "0043", "4300", "34"]
+  answer: 0
+  explanation: "האפסים שבסוף 3400 נכנסים ראשונים: `rev` נשאר 0 בשני הסיבובים הראשונים, ואחר כך הופך ל-4 ול-43. מספר שלם לא שומר אפסים מובילים, ולכן ההפוך של 3400 הוא 43."
+  optionExplanations:
+    "1": "`rev` הוא מספר שלם, ולמספר אין אפסים מובילים. 0043 הוא פשוט 43."
+    "2": "4300 שומר את האפסים בסוף. אבל בהיפוך האפסים עוברים להתחלה, ושם הם נעלמים."
+    "3": "34 הוא המספר בלי האפסים ובלי היפוך. הלולאה בונה את הספרות מהסוף להתחלה."
