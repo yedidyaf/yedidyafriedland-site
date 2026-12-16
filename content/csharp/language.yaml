@@ -59,7 +59,7 @@ chapters:
       - id: loops
         title_he: לולאות
         title_en: Loops
-        summary_he: for, while ו-do-while, מונה וצובר, ומתי כל לולאה מתאימה.
+        summary_he: for, while ו-do-while, מונה וצובר, לולאת זקיף, פירוק מספר לספרות, מקסימום ומינימום, משתנה דגל, לולאות מקוננות, ומתי כל לולאה מתאימה.
       - id: loop-control
         title_he: שליטה בלולאות
         title_en: Loop Control

@@ -20,7 +20,10 @@ The topic file name must match a topic declared in `language.yaml`.
 
 ## Volume and mix per topic file
 
-- **16 questions per topic** (minimum 15, maximum 20).
+- **At least 16 questions per topic** (minimum 15). Topics that a school class is
+  learning grow into banks of **40-50 questions** (see `docs/CLASSES.md`), so a class
+  can practise the same topic many times with fresh questions. In a big bank, vary
+  the type, the pattern and the numbers; never add a near-copy with other numbers only.
 - Ids: `<prefix>.<chapter>.<topic>.<NNN>`, numbered 001, 002, ... in file order.
   Prefix is `py` for Python, `cs` for C#. Never reuse or renumber an existing id.
 - Difficulty mix per topic: about 5 × `1` (easy), 7 × `2` (medium), 4 × `3` (hard).
@@ -86,6 +89,16 @@ Exactly one option is correct under every reasonable reading.
 - Distractors are the outputs of the most common wrong mental models.
 - C#: write a modern `Program.cs` - top-level statements, then any type declarations
   after them (see the C# section). Implicit usings are on.
+- Keyboard input: a program may read input (`Console.ReadLine()` in C#, `input()` in
+  Python) when the question gives it in `input`, one value per line. The site shows the
+  values under the code and CI feeds them to the program. Write the prompt as
+  `מה יודפס עבור הקלט הנתון?`. Use it only from the topic that teaches input onward.
+  ```yaml
+  input: |
+    5
+    12
+    -1
+  ```
 - A program that is supposed to **fail to compile** (C#) or have a SyntaxError
   (Python): tag `compile-error`; the correct option says so in Hebrew
   (`"שגיאת קומפילציה"`). The verifier checks that it really fails.

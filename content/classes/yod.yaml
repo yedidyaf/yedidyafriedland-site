@@ -1,0 +1,17 @@
+# The position of a class on the site. How to update it: docs/CLASSES.md
+id: yod
+title_he: כיתה י׳
+title_en: Grade 10
+lang: csharp
+description_he: תרגול C# לפי החומר שלמדנו בכיתה. הנושא שאנחנו לומדים עכשיו מופיע ראשון, ואחריו כל מה שכבר למדנו.
+# learned topics in teaching order; the LAST one is the current topic
+topics:
+  - basics/variables
+  - basics/value-types
+  - basics/operators
+  - basics/console-io
+  - basics/casting
+  - control-flow/conditions
+  - control-flow/loops
+note_he: מתכוננים למבחן על המרות, תנאים ולולאות. תרגלו לולאת זקיף, פירוק מספר לספרות, מונה, צובר ומקסימום, ולולאות מקוננות.
+updated: 2026-12-16

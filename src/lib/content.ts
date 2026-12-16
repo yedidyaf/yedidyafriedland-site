@@ -7,8 +7,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import {
+  ClassSchema,
   LanguageMetaSchema,
   LanguagesIndexSchema,
+  type ClassMeta,
   TopicFileSchema,
   MIN_QUESTIONS_PER_TOPIC,
   type LanguageMeta,
@@ -66,6 +68,8 @@ export function checkQuestion(q: Question, file: string, expectedPrefix: string)
         if (Number(k) >= q.options.length) p.push(`${where}: optionExplanations key ${k} out of range`);
         if (Number(k) === q.answer) p.push(`${where}: optionExplanations must explain wrong options only (key ${k} is the answer)`);
       }
+      if (q.type === 'output' && q.input !== undefined && !/ReadLine\s*\(|\binput\s*\(/.test(q.code))
+        p.push(`${where}: has "input" but the code never reads input`);
       if (q.type === 'cleaner' && q.options.length > 3) p.push(`${where}: cleaner questions take 2-3 code options`);
       break;
     }
@@ -226,4 +230,66 @@ export function allQuestions(lang: LoadedLanguage): { chapter: LoadedChapter; to
   return lang.chapters.flatMap((chapter) =>
     chapter.topics.flatMap((topic) => topic.questions.map((q) => ({ chapter, topic, q }))),
   );
+}
+
+export interface LoadedClassTopic {
+  chapter: string;
+  topic: string;
+  title_he: string;
+  title_en: string;
+  summary_he: string;
+  questionCount: number;
+}
+export interface LoadedClass extends Omit<ClassMeta, 'topics'> {
+  langTitle_he: string;
+  langTitle_en: string;
+  /** learned topics in teaching order; the last one is the current topic */
+  topics: LoadedClassTopic[];
+}
+
+/**
+ * Reads content/classes/*.yaml. Every topic must exist in the class's language,
+ * appear once, and the file name must equal the class id.
+ */
+export function loadClasses(langs: LoadedLanguage[], dir = CONTENT_DIR): LoadedClass[] {
+  const classDir = path.join(dir, 'classes');
+  if (!fs.existsSync(classDir)) return [];
+  const problems: string[] = [];
+  const out: LoadedClass[] = [];
+  for (const f of fs.readdirSync(classDir).filter((x) => x.endsWith('.yaml')).sort()) {
+    const rel = `classes/${f}`;
+    const parsed = ClassSchema.safeParse(readYaml(path.join(classDir, f)));
+    if (!parsed.success) {
+      problems.push(...zodProblems(rel, parsed.error));
+      continue;
+    }
+    const c = parsed.data;
+    if (`${c.id}.yaml` !== f) problems.push(`${rel}: id "${c.id}" must equal the file name`);
+    const lang = langs.find((l) => l.id === c.lang);
+    if (!lang) {
+      problems.push(`${rel}: language "${c.lang}" does not exist`);
+      continue;
+    }
+    if (new Set(c.topics).size !== c.topics.length) problems.push(`${rel}: a topic is listed twice`);
+    const topics: LoadedClassTopic[] = [];
+    for (const ref of c.topics) {
+      const [chId, tId] = ref.split('/');
+      const ch = lang.chapters.find((x) => x.id === chId);
+      const t = ch?.topics.find((x) => x.id === tId);
+      if (!ch || !t) {
+        problems.push(`${rel}: topic "${ref}" does not exist in ${c.lang}/language.yaml`);
+        continue;
+      }
+      topics.push({ chapter: chId, topic: tId, title_he: t.title_he, title_en: t.title_en, summary_he: t.summary_he, questionCount: t.questions.length });
+    }
+    out.push({ ...c, langTitle_he: lang.title_he, langTitle_en: lang.title_en, topics });
+  }
+  if (problems.length) throw new ContentError(problems);
+  return out;
+}
+
+let classCache: LoadedClass[] | null = null;
+export function getClasses(): LoadedClass[] {
+  if (!classCache) classCache = loadClasses(getContent());
+  return classCache;
 }

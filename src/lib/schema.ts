@@ -71,7 +71,16 @@ const choiceBase = {
 };
 
 export const SingleSchema = z.object({ type: z.literal('single'), ...choiceBase }).strict();
-export const OutputSchema = z.object({ type: z.literal('output'), ...choiceBase, code: z.string().min(1) }).strict();
+export const OutputSchema = z.object({
+  type: z.literal('output'),
+  ...choiceBase,
+  code: z.string().min(1),
+  /**
+   * Keyboard input the program reads with Console.ReadLine() / input(), one value per line.
+   * Shown to the learner under the code and fed to the program in CI.
+   */
+  input: z.string().min(1).optional(),
+}).strict();
 export const SmellSchema = z.object({ type: z.literal('smell'), ...choiceBase, code: z.string().min(1) }).strict();
 /** options are code snippets; learner picks the cleanest */
 export const CleanerSchema = z.object({ type: z.literal('cleaner'), ...choiceBase }).strict();
@@ -188,3 +197,26 @@ export function orderLines(code: string): string[] {
 }
 
 export const MIN_QUESTIONS_PER_TOPIC = 15;
+
+/** "<chapter>/<topic>" reference to a topic of the class's language. */
+const topicRef = z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/, 'topic ref: "<chapter>/<topic>"');
+
+/**
+ * A school class that follows the site (content/classes/<id>.yaml).
+ * The class page shows only the topics the class has already learned, current topic first.
+ */
+export const ClassSchema = z.object({
+  id: slug,
+  ...bilingual,
+  /** language id, e.g. csharp */
+  lang: slug,
+  /** One or two Hebrew sentences shown under the title. */
+  description_he: z.string().min(10),
+  /** Topics the class has learned, in teaching order. The last one is the current topic. */
+  topics: z.array(topicRef).min(1),
+  /** Optional Hebrew note about what is coming, e.g. "מבחן על תנאים ולולאות בשבוע הבא". */
+  note_he: z.string().min(5).optional(),
+  /** YYYY-MM-DD of the last position update. */
+  updated: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+}).strict();
+export type ClassMeta = z.infer<typeof ClassSchema>;

@@ -16,6 +16,7 @@ const path = Astro.url.pathname;
       {langs.map((l) => (
         <a href={href(`/${l.id}/`)} aria-current={path.includes(`/${l.id}/`) ? 'page' : undefined}>{bidi(l.title_en)}</a>
       ))}
+      <a href={href('/class/')} aria-current={path.includes('/class/') ? 'page' : undefined}>כיתות</a>
       <a href={href('/progress/')} aria-current={path.includes('/progress/') ? 'page' : undefined}>ההתקדמות שלי</a>
       <a href={href('/about/')} aria-current={path.includes('/about/') ? 'page' : undefined}>אודות</a>
     </nav>

@@ -73,8 +73,10 @@ for t in tasks:
             results[t["id"]] = {"ok": True}
         continue
     wrapper = (
-        "import sys\n"
-        "src = sys.stdin.read()\n"
+        "import io, json, sys\n"
+        "task = json.loads(sys.stdin.read())\n"
+        "src = task['src']\n"
+        "sys.stdin = io.StringIO(task['input'])\n"
         "try:\n"
         "    exec(compile(src, '<snippet>', 'exec'), {'__name__': '__main__'})\n"
         "except SystemExit:\n"
@@ -86,7 +88,7 @@ for t in tasks:
     try:
         p = subprocess.run(
             [sys.executable, "-I", "-c", wrapper],
-            input=code, capture_output=True, text=True, timeout=10,
+            input=json.dumps({"src": code, "input": t.get("input") or ""}), capture_output=True, text=True, timeout=10,
             env={"PYTHONHASHSEED": "0", "PYTHONIOENCODING": "utf-8"},
         )
         results[t["id"]] = {"ok": True, "stdout": p.stdout, "stderr": p.stderr[-500:]}
