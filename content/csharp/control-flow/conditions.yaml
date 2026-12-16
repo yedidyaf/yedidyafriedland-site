@@ -329,3 +329,504 @@
         Console.WriteLine(x + " odd");
   output: "7 odd"
   explanation: "ערך מוחלט (Absolute Value): אם המספר שלילי, הופכים את הסימן שלו. זה חייב לקרות לפני ההדפסה, אחרת יודפס `-7`. בבדיקת הזוגיות, ה-`else` שייך ל-`if` שלפניו, ולכן ההדפסה של `odd` באה אחרי `else`."
+
+- id: cs.control-flow.conditions.024
+  type: output
+  difficulty: 1
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int age = int.Parse(Console.ReadLine());
+    int price = 40;
+    if (age < 12)
+        price = 25;
+    else if (age >= 65)
+        price = 30;
+    Console.WriteLine(price);
+  input: |
+    70
+  options: ["30", "40", "25", "25\n30"]
+  answer: 0
+  explanation: "`price` מתחיל ב-40, ומשתנה רק אם אחד התנאים מתקיים. 70 לא קטן מ-12, אבל `70 >= 65` אמת, ולכן `price` הופך ל-30. ההדפסה נמצאת אחרי התנאים ורצה פעם אחת."
+  optionExplanations:
+    "1": "40 הוא רק ערך ברירת המחדל. התנאי `age >= 65` מתקיים ומשנה אותו."
+    "2": "70 לא קטן מ-12, ולכן הענף הראשון לא רץ."
+    "3": "יש רק `Console.WriteLine` אחת, אחרי התנאים, ולכן מודפס ערך אחד."
+
+- id: cs.control-flow.conditions.025
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    int a = 7, b = 12;
+    if (a > 5 && b < 10)
+        Console.WriteLine("A");
+    else if (a > 5 || b < 10)
+        Console.WriteLine("B");
+    else
+        Console.WriteLine("C");
+  options: ["B", "A", "C", "A\nB"]
+  answer: 0
+  explanation: "`a > 5` אמת ו-`b < 10` שקר. עם `&&` (וגם) צריך ששניהם יתקיימו, ולכן התנאי הראשון נכשל. עם `||` (או) מספיק אחד, ולכן התנאי השני מתקיים ומודפס `B`."
+  optionExplanations:
+    "1": "`&&` דורש ששני החלקים יהיו אמת, ו-`b < 10` שקר."
+    "2": "`else` רץ רק אם כל התנאים שלפניו נכשלו, אבל התנאי עם `||` מתקיים."
+    "3": "בשרשרת `else if` רץ לכל היותר ענף אחד."
+
+- id: cs.control-flow.conditions.026
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int x = 15;
+    if (x > 10)
+        Console.Write("a");
+    if (x > 5)
+        Console.Write("b");
+    else
+        Console.Write("c");
+  options: ["ab", "a", "abc", "b"]
+  answer: 0
+  explanation: "יש כאן שני משפטי `if` נפרדים, ולא שרשרת. הראשון מדפיס `a`. השני נבדק בכל מקרה, `15 > 5` אמת ולכן מודפס `b`. ה-`else` שייך רק ל-`if` השני, ולא רץ."
+  optionExplanations:
+    "1": "ה-`if` השני אינו `else if`, ולכן הוא נבדק גם אחרי שהראשון התקיים."
+    "2": "`else` רץ רק כשהתנאי של ה-`if` שלו נכשל, ו-`15 > 5` אמת."
+    "3": "גם התנאי הראשון מתקיים, ולכן `a` מודפס לפני `b`."
+
+- id: cs.control-flow.conditions.027
+  type: output
+  difficulty: 1
+  tags: [max]
+  prompt: מה יודפס?
+  code: |
+    int a = 4, b = 9, c = 6;
+    int max = a;
+    if (b > max)
+        max = b;
+    if (c > max)
+        max = c;
+    Console.WriteLine(max);
+  options: ["9", "6", "4", "19"]
+  answer: 0
+  explanation: "`max` מתחיל מ-`a`, וכל משתנה אחר מחליף אותו רק אם הוא גדול ממנו. 9 גדול מ-4 ולכן מחליף. 6 לא גדול מ-9, ולכן `max` נשאר 9. זו התבנית הבסיסית למציאת מקסימום."
+  optionExplanations:
+    "1": "התנאי השני משווה את 6 ל-`max`, שכבר 9, ולא ל-`a`."
+    "2": "9 גדול מ-4, ולכן התנאי הראשון מחליף את `max`."
+    "3": "`max` מקבל ערך אחד בכל פעם, ולא מצטבר."
+
+- id: cs.control-flow.conditions.028
+  type: output
+  difficulty: 1
+  tags: [char]
+  prompt: מה יודפס?
+  code: |
+    char c = 'G';
+    if (c >= 'a' && c <= 'z')
+        Console.WriteLine("lower");
+    else if (c >= 'A' && c <= 'Z')
+        Console.WriteLine("upper");
+    else
+        Console.WriteLine("other");
+  options: ["upper", "lower", "other", "G"]
+  answer: 0
+  explanation: "תווים (char) אפשר להשוות כמו מספרים, כי לכל תו יש קוד מספרי, והאותיות `'A'` עד `'Z'` רצופות. `'G'` נמצא בין `'A'` ל-`'Z'`, ולכן מודפס `upper`."
+  optionExplanations:
+    "1": "אותיות קטנות וגדולות הן תווים שונים עם קודים שונים. `'G'` לא נמצא בין `'a'` ל-`'z'`."
+    "2": "`'G'` נמצא בטווח האותיות הגדולות, ולכן ה-`else` לא רץ."
+    "3": "התוכנית מדפיסה את אחת המילים, לא את התו עצמו."
+
+- id: cs.control-flow.conditions.029
+  type: output
+  difficulty: 1
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int grams = int.Parse(Console.ReadLine());
+    int price;
+    if (grams <= 500)
+        price = 10;
+    else if (grams <= 2000)
+        price = 18;
+    else
+        price = 30;
+    Console.WriteLine(price);
+  input: |
+    500
+  options: ["10", "18", "30", "10\n18"]
+  answer: 0
+  explanation: "בבדיקת ערכי גבול חשוב לבדוק את האופרטור: `500 <= 500` אמת, כי `<=` כולל שוויון. לכן `price` מקבל 10, ושאר הענפים לא נבדקים."
+  optionExplanations:
+    "1": "18 היה נכון אילו התנאי היה `grams < 500`. האופרטור `<=` כולל את 500."
+    "2": "הענף `else` רץ רק כששני התנאים נכשלים."
+    "3": "בשרשרת `else if` רץ ענף אחד בלבד, והדפסה יש רק אחת."
+
+- id: cs.control-flow.conditions.030
+  type: output
+  difficulty: 2
+  tags: [casting]
+  prompt: מה יודפס?
+  code: |
+    int total = 7;
+    int count = 2;
+    double avg = (double)total / count;
+    if (avg == 3)
+        Console.WriteLine("three");
+    else
+        Console.WriteLine(avg);
+  options: ["3.5", "three", "3", "3.0"]
+  answer: 0
+  explanation: "ההמרה `(double)total` קורית לפני החלוקה, ולכן החלוקה עשרונית: 3.5. התנאי `3.5 == 3` שקר, ולכן רץ ה-`else` ומדפיס את הממוצע."
+  optionExplanations:
+    "1": "החלוקה עשרונית בגלל ההמרה, ולכן `avg` הוא 3.5 ולא 3."
+    "2": "3 היה מתקבל מחלוקה שלמה `total / count`, בלי ההמרה."
+    "3": "C# מדפיס `double` בלי אפסים מיותרים, ובכל מקרה הערך כאן 3.5."
+
+- id: cs.control-flow.conditions.031
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int a = 7, b = 2;
+    if (a / b == 3)
+        Console.WriteLine("yes");
+    else
+        Console.WriteLine("no");
+  options: ["yes", "no", "שגיאת קומפילציה"]
+  answer: 0
+  explanation: "`a` ו-`b` הם `int`, ולכן `a / b` היא חלוקה שלמה: 7 / 2 = 3, והחלק העשרוני נחתך. לכן התנאי `3 == 3` אמת."
+  optionExplanations:
+    "1": "התשובה הזו מניחה ש-`7 / 2` הוא 3.5. בין שני `int` החלוקה שלמה."
+    "2": "השוואה בין תוצאה של חלוקה למספר שלם היא ביטוי בוליאני תקין."
+
+- id: cs.control-flow.conditions.032
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    int n = -4;
+    if (n > 0)
+    {
+        if (n % 2 == 0)
+            Console.WriteLine("positive even");
+        else
+            Console.WriteLine("positive odd");
+    }
+    else
+    {
+        Console.WriteLine("not positive");
+    }
+  options: ["not positive", "positive even", "positive odd", "not positive\npositive even"]
+  answer: 0
+  explanation: "בתנאי מקונן (Nested If), התנאי הפנימי נבדק רק אם החיצוני התקיים. `-4 > 0` שקר, ולכן רץ ה-`else` החיצוני, ובדיקת הזוגיות לא מתבצעת בכלל."
+  optionExplanations:
+    "1": "4- אכן זוגי, אבל בדיקת הזוגיות נמצאת בתוך `if (n > 0)`, שלא התקיים."
+    "2": "התנאי הפנימי לא נבדק כלל, כי `n` לא חיובי."
+    "3": "רק אחד משני הענפים החיצוניים רץ."
+
+- id: cs.control-flow.conditions.033
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int age = 16;
+    bool hasPermit = true;
+    bool allowed = age >= 17 || (age >= 16 && hasPermit);
+    if (!allowed)
+        Console.WriteLine("No");
+    else
+        Console.WriteLine("Yes");
+  options: ["Yes", "No", "True", "False"]
+  answer: 0
+  explanation: "`age >= 17` שקר, אבל `age >= 16 && hasPermit` אמת, ולכן `||` נותן `true`. `!allowed` הוא `false`, ולכן רץ ה-`else` ומודפס `Yes`. אפשר לשמור תנאי מורכב במשתנה `bool` עם שם ברור."
+  optionExplanations:
+    "1": "`!` הופך את `allowed`, שהוא `true`, ל-`false`. לכן ה-`if` לא רץ."
+    "2": "מודפסת אחת המחרוזות, לא הערך של `allowed`."
+    "3": "מודפסת אחת המחרוזות, לא הערך של `allowed`."
+
+- id: cs.control-flow.conditions.034
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    int year = 1900;
+    if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0)
+        Console.WriteLine("leap");
+    else
+        Console.WriteLine("regular");
+  options: ["regular", "leap"]
+  answer: 0
+  explanation: "שנה מעוברת בלוח הגרגוריאני היא שנה שמתחלקת ב-4 ולא ב-100, או שמתחלקת ב-400. 1900 מתחלקת ב-4 אבל גם ב-100, ולכן החלק הראשון שקר, והיא לא מתחלקת ב-400. לכן היא שנה רגילה."
+  optionExplanations:
+    "1": "1900 מתחלקת ב-4, אבל `year % 100 != 0` שקר, ולכן החלק הראשון של ה-`||` נכשל."
+
+- id: cs.control-flow.conditions.035
+  type: output
+  difficulty: 2
+  tags: [digits]
+  prompt: מה יודפס?
+  code: |
+    int num = 472;
+    int hundreds = num / 100;
+    int tens = num / 10 % 10;
+    int ones = num % 10;
+    if (hundreds > tens && tens > ones)
+        Console.WriteLine("down");
+    else if (hundreds < tens && tens < ones)
+        Console.WriteLine("up");
+    else
+        Console.WriteLine("mixed");
+  options: ["mixed", "down", "up", "472"]
+  answer: 0
+  explanation: "הספרות הן 4, 7 ו-2. `num / 10 % 10` נותן את ספרת העשרות: קודם 47 ואז 7. הספרות עולות ואז יורדות, ולכן אף אחד משני התנאים לא מתקיים במלואו, ורץ ה-`else`."
+  optionExplanations:
+    "1": "4 לא גדול מ-7, ולכן החלק הראשון של התנאי נכשל."
+    "2": "7 לא קטן מ-2, ולכן החלק השני של התנאי נכשל."
+    "3": "מודפסת אחת המילים, לא המספר."
+
+- id: cs.control-flow.conditions.036
+  type: output
+  difficulty: 3
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int agorot = int.Parse(Console.ReadLine());
+    int shekels = agorot / 100;
+    int rest = agorot % 100;
+    if (rest == 0)
+        Console.WriteLine(shekels + " shekels");
+    else
+        Console.WriteLine(shekels + "." + rest);
+  input: |
+    1205
+  options: ["12.5", "12.05", "12 shekels", "12.50"]
+  answer: 0
+  explanation: "`1205 / 100` הוא 12 ו-`1205 % 100` הוא 5. השרשור כותב את 5 כמו שהוא, בלי אפס מוביל, ולכן מודפס `12.5`, אף שהסכום הוא 12 שקלים ו-5 אגורות. כדי להדפיס נכון צריך לטפל במקרה `rest < 10`, או להדפיס `agorot / 100.0`."
+  optionExplanations:
+    "1": "זה הערך הנכון, אבל `rest` הוא המספר 5, והשרשור לא מוסיף לו אפס מוביל."
+    "2": "`rest` הוא 5, לא 0, ולכן רץ ה-`else`."
+    "3": "מספר שלם מודפס בלי אפסים מיותרים, ו-`rest` הוא 5 ולא 50."
+
+- id: cs.control-flow.conditions.037
+  type: bug
+  difficulty: 1
+  prompt: "הקוד אמור להדפיס `Invalid` לציון שמחוץ לטווח 0 עד 100. עבור הציון 120 הוא מדפיס `OK`. איזו שורה צריך לתקן?"
+  code: |
+    int grade = int.Parse(Console.ReadLine());
+    if (grade < 0 && grade > 100)
+        Console.WriteLine("Invalid");
+    else
+        Console.WriteLine("OK");
+  answer: 2
+  explanation: "אף מספר לא קטן מ-0 וגם גדול מ-100 בבת אחת, ולכן תנאי עם `&&` אף פעם לא מתקיים. ציון לא תקין הוא ציון שקטן מ-0 **או** גדול מ-100: `grade < 0 || grade > 100`."
+  fixed: |
+    int grade = int.Parse(Console.ReadLine());
+    if (grade < 0 || grade > 100)
+        Console.WriteLine("Invalid");
+    else
+        Console.WriteLine("OK");
+
+- id: cs.control-flow.conditions.038
+  type: bug
+  difficulty: 2
+  prompt: "הקוד אמור לתת מחיר 80 רק לחברי מועדון. כאן `isMember` שקר, ולכן צריך להיות מודפס `100`, אבל מודפס `80`. איזו שורה צריך לתקן?"
+  code: |
+    bool isMember = false;
+    int price = 100;
+    if (isMember = true)
+        price = 80;
+    Console.WriteLine(price);
+  answer: 3
+  explanation: "`=` הוא הצבה ולא השוואה. `isMember = true` מציב `true` במשתנה, והביטוי כולו שווה `true`, ולכן התנאי תמיד מתקיים. עם משתנה בוליאני כותבים פשוט `if (isMember)`, ולהשוואה משתמשים ב-`==`."
+  fixed: |
+    bool isMember = false;
+    int price = 100;
+    if (isMember)
+        price = 80;
+    Console.WriteLine(price);
+
+- id: cs.control-flow.conditions.039
+  type: bug
+  difficulty: 2
+  prompt: "הקוד אמור להדפיס `Hot` רק כשהטמפרטורה מעל 30. עבור 15 הוא מדפיס `Hot`. איזו שורה צריך לתקן?"
+  code: |
+    int temp = 15;
+    if (temp > 30);
+    {
+        Console.WriteLine("Hot");
+    }
+    Console.WriteLine("Done");
+  answer: 2
+  explanation: "הנקודה-פסיק אחרי `if (temp > 30)` היא פקודה ריקה, והיא כל הגוף של ה-`if`. הבלוק שבסוגריים המסולסלים כבר לא שייך לתנאי ורץ תמיד. אחרי סוגריים של תנאי לא שמים `;`."
+  fixed: |
+    int temp = 15;
+    if (temp > 30)
+    {
+        Console.WriteLine("Hot");
+    }
+    Console.WriteLine("Done");
+
+- id: cs.control-flow.conditions.040
+  type: bug
+  difficulty: 1
+  prompt: "קנייה של 200 ש״ח ומעלה מקבלת 10% הנחה. עבור קנייה של 200 בדיוק מודפס `200` במקום `180`. איזו שורה צריך לתקן?"
+  code: |
+    double total = double.Parse(Console.ReadLine());
+    if (total > 200)
+        total = total * 0.9;
+    Console.WriteLine(total);
+  answer: 2
+  explanation: "«200 ומעלה» כולל את 200, אבל `>` לא כולל שוויון. צריך `total >= 200`. בכל תנאי עם גבול כדאי לבדוק את ערך הגבול עצמו."
+  fixed: |
+    double total = double.Parse(Console.ReadLine());
+    if (total >= 200)
+        total = total * 0.9;
+    Console.WriteLine(total);
+
+- id: cs.control-flow.conditions.041
+  type: bug
+  difficulty: 2
+  tags: [char]
+  prompt: "הקוד אמור להדפיס `Digit` כשהתו הוא ספרה. עבור `'5'` הוא מדפיס `Not a digit`. איזו שורה צריך לתקן?"
+  code: |
+    char c = '5';
+    if (c >= 0 && c <= 9)
+        Console.WriteLine("Digit");
+    else
+        Console.WriteLine("Not a digit");
+  answer: 2
+  explanation: "התו `'5'` הוא לא המספר 5: הקוד המספרי שלו הוא 53. ההשוואה צריכה להיות מול התווים `'0'` ו-`'9'`, שהקודים שלהם רצופים: `c >= '0' && c <= '9'`."
+  fixed: |
+    char c = '5';
+    if (c >= '0' && c <= '9')
+        Console.WriteLine("Digit");
+    else
+        Console.WriteLine("Not a digit");
+
+- id: cs.control-flow.conditions.042
+  type: single
+  difficulty: 1
+  prompt: "איזה תנאי מתקיים בדיוק כש-`x` נמצא מחוץ לטווח 1 עד 10 (כולל הקצוות)?"
+  options:
+    - "`x < 1 || x > 10`"
+    - "`x < 1 && x > 10`"
+    - "`x <= 1 || x >= 10`"
+    - "`!(x > 1 && x < 10)`"
+  answer: 0
+  explanation: "מחוץ לטווח פירושו קטן מהקצה התחתון **או** גדול מהקצה העליון. הקצוות 1 ו-10 בתוך הטווח, ולכן משתמשים ב-`<` וב-`>` בלי שוויון."
+  optionExplanations:
+    "1": "אין מספר שקטן מ-1 וגם גדול מ-10, ולכן התנאי הזה תמיד שקר."
+    "2": "`x <= 1` מתקיים גם עבור 1, שהוא בתוך הטווח."
+    "3": "עבור `x = 1` הביטוי `x > 1` שקר, ולכן כל התנאי אמת, אף ש-1 בתוך הטווח."
+
+- id: cs.control-flow.conditions.043
+  type: single
+  difficulty: 3
+  prompt: "איזה תנאי שקול ל-`!(a > 5 && b > 5)`?"
+  options:
+    - "`a <= 5 || b <= 5`"
+    - "`a <= 5 && b <= 5`"
+    - "`a < 5 || b < 5`"
+    - "`a > 5 || b > 5`"
+  answer: 0
+  explanation: "לפי חוקי דה מורגן (De Morgan), שלילה של «וגם» היא «או» של השלילות. השלילה של `a > 5` היא `a <= 5`, ולא `a < 5`. במילים: לא נכון ששניהם גדולים מ-5, כלומר לפחות אחד מהם לא גדול מ-5."
+  optionExplanations:
+    "1": "שלילה של `&&` הופכת אותו ל-`||`. עבור `a = 3, b = 9` הביטוי המקורי אמת, וזה שקר."
+    "2": "השלילה של `a > 5` היא `a <= 5`. עבור `a = 5` התנאי הזה שקר, והמקורי אמת."
+    "3": "זה לא שוליל את ההשוואות. עבור `a = 9, b = 9` הביטוי המקורי שקר, וזה אמת."
+
+- id: cs.control-flow.conditions.044
+  type: single
+  difficulty: 2
+  prompt: "איזה תנאי מתקיים בדיוק כשהמספר השלם `num` הוא מספר דו-ספרתי חיובי?"
+  options:
+    - "`num >= 10 && num <= 99`"
+    - "`num > 10 && num < 99`"
+    - "`num / 10 > 0`"
+    - "`num % 100 > 9`"
+  answer: 0
+  explanation: "המספרים הדו-ספרתיים החיוביים הם 10 עד 99, כולל שני הקצוות, ולכן צריך `>=` ו-`<=`, מחוברים ב-`&&`."
+  optionExplanations:
+    "1": "התנאי לא כולל את 10 ואת 99, ששניהם דו-ספרתיים."
+    "2": "גם 150 מקיים `150 / 10 > 0`, אף שהוא תלת-ספרתי."
+    "3": "גם 115 מקיים את התנאי, כי `115 % 100` הוא 15."
+
+- id: cs.control-flow.conditions.045
+  type: single
+  difficulty: 2
+  prompt: "מתי נכון להשתמש בשרשרת `if` / `else if` במקום בכמה משפטי `if` נפרדים?"
+  options:
+    - "כשהמקרים סותרים זה את זה, וצריך שירוץ לכל היותר ענף אחד"
+    - "כשכל התנאים יכולים להתקיים יחד וכל אחד צריך לרוץ"
+    - "תמיד, כי `else if` מהיר יותר"
+    - "רק כשיש בדיוק שני תנאים"
+  answer: 0
+  explanation: "בשרשרת `else if` נבדקים התנאים לפי הסדר, והראשון שמתקיים הוא היחיד שרץ. זה מתאים לסיווג למקרה אחד, למשל טווחי ציונים. כשכל בדיקה עצמאית וכמה פעולות יכולות לקרות יחד, משתמשים ב-`if` נפרדים."
+  optionExplanations:
+    "1": "כאן צריך `if` נפרדים. בשרשרת `else if`, אחרי שתנאי אחד מתקיים, השאר לא נבדקים."
+    "2": "הבחירה תלויה במשמעות, לא במהירות. שרשרת שגויה תפספס מקרים."
+    "3": "אפשר לשרשר כמה `else if` שרוצים."
+
+- id: cs.control-flow.conditions.046
+  type: truefalse
+  difficulty: 1
+  prompt: "ב-C# אפשר לכתוב `if (count)` כש-`count` הוא `int`, וכל ערך שונה מ-0 נחשב אמת."
+  answer: false
+  explanation: "ב-C# התנאי של `if` חייב להיות מטיפוס `bool`. `if (count)` הוא שגיאת קומפילציה, וצריך לכתוב השוואה מפורשת כמו `if (count != 0)`. בשפות אחרות, כמו C ו-Python, זה מותר."
+
+- id: cs.control-flow.conditions.047
+  type: truefalse
+  difficulty: 1
+  prompt: "הביטוי `x > 5 && x < 3` שקר לכל ערך של `x`."
+  answer: true
+  explanation: "אין מספר שגדול מ-5 וגם קטן מ-3. תנאי כזה הוא בדרך כלל טעות, ובמקומו התכוונו ל-`||` או לטווח אחר. כשכותבים תנאי טווח עם `&&`, הקצה התחתון חייב להיות קטן מהעליון."
+
+- id: cs.control-flow.conditions.048
+  type: order
+  difficulty: 1
+  tags: [algorithm, digits]
+  prompt: "סדרו את השורות כך שהתוכנית תבדוק אם ספרת העשרות של 384 גדולה משתי הספרות שלצדה (פסגה)."
+  code: |
+    int num = 384;
+    int ones = num % 10;
+    int tens = num / 10 % 10;
+    int hundreds = num / 100;
+    if (hundreds < tens && tens > ones)
+        Console.WriteLine("peak");
+    else
+        Console.WriteLine("no peak");
+  output: "peak"
+  anyOrder: [[2, 3, 4]]
+  explanation: "קודם מפרקים את המספר לספרות, בכל סדר שהוא, כי כל שורה מחשבת מ-`num` בלי לשנות אותו. אחר כך בודקים את התנאי, וכל הדפסה באה מיד אחרי הענף שלה: `peak` אחרי ה-`if` ו-`no peak` אחרי ה-`else`."
+
+- id: cs.control-flow.conditions.049
+  type: order
+  difficulty: 2
+  tags: [algorithm, swap]
+  prompt: "סדרו את השורות כך שהתוכנית תחליף בין `a` ל-`b` אם הם לא בסדר עולה, ותדפיס אותם מהקטן לגדול."
+  code: |
+    int a = 9, b = 4;
+    if (a > b)
+    {
+        int temp = a;
+        a = b;
+        b = temp;
+    }
+    Console.WriteLine(a + " " + b);
+  output: "4 9"
+  explanation: "החלפה (Swap) בין שני משתנים צריכה משתנה עזר: קודם שומרים את `a` ב-`temp`, אחר כך דורסים את `a` בערך של `b`, ולבסוף מעבירים ל-`b` את הערך השמור. אם דורסים את `a` לפני ששמרו אותו, הערך 9 הולך לאיבוד ומודפס `4 4`."
+
+- id: cs.control-flow.conditions.050
+  type: output
+  difficulty: 2
+  tags: [casting]
+  prompt: מה יודפס?
+  code: |
+    double price = 59.9;
+    int shekels = (int)price;
+    if (price - shekels >= 0.5)
+        shekels++;
+    Console.WriteLine(shekels);
+  options: ["60", "59", "59.9", "59.4"]
+  answer: 0
+  explanation: "`(int)price` חותך את החלק העשרוני ונותן 59. ההפרש `59.9 - 59` הוא בערך 0.9, שגדול מ-0.5, ולכן `shekels` גדל ל-60. כך מעגלים לשלם הקרוב בעזרת המרה ותנאי."
+  optionExplanations:
+    "1": "59 הוא רק החיתוך. התנאי מוסיף 1 כשהחלק העשרוני הוא חצי ומעלה."
+    "2": "`shekels` הוא `int`, ולכן לא יכול להכיל 59.9."
+    "3": "אין כאן חיסור של 0.5. התנאי רק משווה את החלק העשרוני ל-0.5."

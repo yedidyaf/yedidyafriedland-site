@@ -5,6 +5,7 @@
  * URL parameters:
  *   lang=python|csharp  mode=topic|chapter|mixed|simulation|mistakes
  *   chapter=<id> topic=<id> chapters=a,b,c count=N feedback=instant|end
+ *   topics=<chapter>/<topic>,...  (mixed mode: only these topics, e.g. from a class page)
  *   result=<examId>  (show a finished exam from history)
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -68,10 +69,14 @@ async function buildFromParams(p: URLSearchParams): Promise<{ exam: ActiveExam; 
   const index = await fetchIndex(lang);
   const chapterId = p.get('chapter') ?? '';
   const topicId = p.get('topic') ?? '';
+  // mixed practice over chosen topics ("chapter/topic"), used by class pages
+  const topicRefs = mode === 'mixed' ? (p.get('topics') ?? '').split(',').filter((r) => /^[a-z0-9-]+\/[a-z0-9-]+$/.test(r)) : [];
   const chapterIds =
     mode === 'topic' || mode === 'chapter'
       ? [chapterId]
-      : mode === 'mixed' && (p.get('chapters') || p.getAll('ch').length)
+      : topicRefs.length
+        ? [...new Set(topicRefs.map((r) => r.split('/')[0]))]
+        : mode === 'mixed' && (p.get('chapters') || p.getAll('ch').length)
         ? [...(p.get('chapters') ?? '').split(','), ...p.getAll('ch')].filter(Boolean)
         : index.chapters.map((c) => c.id);
   const loaded = await loadQuestions(lang, chapterIds);
@@ -106,8 +111,14 @@ async function buildFromParams(p: URLSearchParams): Promise<{ exam: ActiveExam; 
       break;
     }
     case 'mixed':
-      questions = pickQuestions(all, count, state, rand);
-      title = `תרגול מעורב - Mixed Practice (${langTitle})`;
+      if (topicRefs.length) {
+        const wanted = new Set(topicRefs);
+        questions = pickQuestions(all.filter((q) => wanted.has(`${q.chapter}/${q.topic}`)), count, state, rand);
+        title = `חזרה על הנושאים שנלמדו - Topic Review (${langTitle})`;
+      } else {
+        questions = pickQuestions(all, count, state, rand);
+        title = `תרגול מעורב - Mixed Practice (${langTitle})`;
+      }
       break;
     case 'mistakes':
       questions = mistakes(all, state, count);

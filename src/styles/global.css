@@ -327,6 +327,9 @@ details.sample summary { cursor: pointer; font-weight: 600; color: var(--text); 
 .qprompt { font-family: var(--serif); font-size: 1.35rem; font-weight: 500; margin: 0; line-height: 1.5; }
 .requirement { background: var(--surface-2); border-inline-start: 3px solid var(--pen); padding: 12px 16px; margin-bottom: 16px; }
 .qcard > .code { margin-bottom: 18px; }
+.qinput { margin: -6px 0 18px; }
+.qinput p { margin: 0 0 6px; }
+.qinput .vals { margin: 0; display: inline-block; min-width: 6em; text-align: left; font-family: var(--mono); background: var(--code-bg); border: 1px solid var(--code-border); border-radius: var(--radius-sm); padding: 6px 14px; line-height: 1.6; }
 .qbody { margin-top: 4px; }
 .hint { font-size: .92rem; margin: 0 0 8px; }
 

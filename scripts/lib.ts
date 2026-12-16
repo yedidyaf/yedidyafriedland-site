@@ -15,6 +15,8 @@ export function normOutput(s: string): string {
 export interface Snippet {
   id: string;
   code: string;
+  /** keyboard input fed to the program (output questions) */
+  input?: string;
   expected?: string;
   options?: string[];
   mode: 'run' | 'syntax' | 'compile-error';
@@ -140,6 +142,7 @@ export function collectSnippets(langId: string): Snippet[] {
       out.push({
         id: q.id,
         code: q.code,
+        input: q.input,
         expected: normOutput(q.options[q.answer]),
         options: q.options.map(normOutput),
         mode: tags.includes('compile-error') ? 'compile-error' : 'run',

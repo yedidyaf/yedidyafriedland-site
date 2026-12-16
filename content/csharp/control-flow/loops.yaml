@@ -332,3 +332,705 @@
   output: "4321"
   anyOrder: [[1, 2]]
   explanation: "בכל סיבוב לוקחים את ספרת האחדות (`n % 10`), מזיזים את מה שכבר נבנה מקום אחד שמאלה (`reversed * 10`) ומוסיפים אותה. רק אחרי זה מוחקים את הספרה מ-`n`. אם מוחקים קודם, ספרת האחדות 4 הולכת לאיבוד."
+
+- id: cs.control-flow.loops.026
+  type: output
+  difficulty: 2
+  tags: [sentinel]
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int sum = 0, count = 0;
+    int num = int.Parse(Console.ReadLine());
+    while (num != -1)
+    {
+        if (num % 2 == 0)
+        {
+            sum += num;
+            count++;
+        }
+        num = int.Parse(Console.ReadLine());
+    }
+    Console.WriteLine(count + " " + sum);
+  input: |
+    4
+    7
+    10
+    3
+    -1
+  options: ["2 14", "4 24", "3 14", "2 10"]
+  answer: 0
+  explanation: "זו לולאת זקיף (Sentinel): קולטים ערך אחד לפני הלולאה, בודקים אותו בתנאי, וקולטים את הבא בסוף כל סיבוב. 1- רק עוצר את הלולאה ולא נכנס לחישוב. מתוך 4, 7, 10 ו-3 רק 4 ו-10 זוגיים, ולכן המונה 2 והצובר 14."
+  optionExplanations:
+    "1": "המונה והצובר מתעדכנים רק בתוך ה-`if`, כלומר רק למספרים זוגיים."
+    "2": "1- הוא הזקיף. הלולאה נעצרת לפניו, והוא גם אי-זוגי, כך שאינו נספר."
+    "3": "10 זוגי ונכנס לסכום יחד עם 4."
+
+- id: cs.control-flow.loops.027
+  type: output
+  difficulty: 2
+  tags: [sentinel]
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int sum = 0;
+    int num = 0;
+    while (num != -1)
+    {
+        num = int.Parse(Console.ReadLine());
+        sum += num;
+    }
+    Console.WriteLine(sum);
+  input: |
+    5
+    8
+    -1
+  options: ["12", "13", "14", "-1"]
+  answer: 0
+  explanation: "כאן הקליטה נמצאת בתחילת הגוף, והתנאי נבדק רק בסיבוב הבא. לכן גם הזקיף 1- מתווסף לסכום לפני שהלולאה נעצרת: 5 + 8 - 1 = 12. בתבנית הנכונה קולטים לפני הלולאה ובסוף הגוף, כך שהתנאי בודק כל ערך לפני שמשתמשים בו."
+  optionExplanations:
+    "1": "13 הוא הסכום בלי הזקיף. אבל 1- מתווסף לסכום עוד לפני שהתנאי בודק אותו."
+    "2": "אין כאן ערך 1 שנוסף. הערך האחרון שמתווסף הוא 1-."
+    "3": "`sum` צובר את כל הערכים, ולא שומר רק את האחרון."
+
+- id: cs.control-flow.loops.028
+  type: output
+  difficulty: 2
+  tags: [max]
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int max = int.Parse(Console.ReadLine());
+    int num = int.Parse(Console.ReadLine());
+    while (num != 0)
+    {
+        if (num > max)
+            max = num;
+        num = int.Parse(Console.ReadLine());
+    }
+    Console.WriteLine(max);
+  input: |
+    -5
+    -2
+    -9
+    0
+  options: ["-2", "0", "-9", "-5"]
+  answer: 0
+  explanation: "המקסימום מאותחל לערך הראשון שנקלט, ולא ל-0. כך האלגוריתם נכון גם כשכל המספרים שליליים: `max` עובר מ-5- ל-2-, ו-9- קטן ממנו. 0 הוא הזקיף ולא נבדק בכלל."
+  optionExplanations:
+    "1": "0 הוא הזקיף. הלולאה נעצרת כשהוא נקלט, והוא לא משתתף בהשוואה."
+    "2": "9- הוא הקטן ביותר. התנאי `num > max` מחליף רק בערך גדול יותר."
+    "3": "5- הוא רק הערך ההתחלתי. 2- גדול ממנו ולכן מחליף אותו."
+
+- id: cs.control-flow.loops.029
+  type: bug
+  difficulty: 2
+  tags: [max]
+  prompt: "הקוד אמור לקלוט 4 מספרים שלמים, שיכולים להיות גם שליליים, ולהדפיס את הגדול מביניהם. עבור הקלט 7-, 3-, 9-, 4- מודפס `0` במקום `-3`. איזו שורה צריך לתקן?"
+  code: |
+    int max = 0;
+    for (int i = 1; i <= 4; i++)
+    {
+        int num = int.Parse(Console.ReadLine());
+        if (num > max)
+            max = num;
+    }
+    Console.WriteLine(max);
+  answer: 1
+  explanation: "ערך ההתחלה של המקסימום חייב להיות כזה שכל מספר בקלט יכול לעקוף. 0 גדול מכל המספרים השליליים, ולכן אף אחד מהם לא מחליף אותו. אפשר לאתחל ל-`int.MinValue`, הערך הקטן ביותר של `int`, או לקלוט את המספר הראשון לפני הלולאה ולאתחל אליו."
+  fixed: |
+    int max = int.MinValue;
+    for (int i = 1; i <= 4; i++)
+    {
+        int num = int.Parse(Console.ReadLine());
+        if (num > max)
+            max = num;
+    }
+    Console.WriteLine(max);
+
+- id: cs.control-flow.loops.030
+  type: output
+  difficulty: 1
+  tags: [digits]
+  prompt: מה יודפס?
+  code: |
+    int num = 30507;
+    int count = 0;
+    while (num > 0)
+    {
+        if (num % 10 == 0)
+            count++;
+        num /= 10;
+    }
+    Console.WriteLine(count);
+  options: ["2", "3", "5", "0"]
+  answer: 0
+  explanation: "הלולאה עוברת על הספרות מימין לשמאל: 7, 0, 5, 0, 3. בכל סיבוב `num % 10` היא הספרה הנוכחית, והמונה גדל רק כשהיא 0. יש שני אפסים."
+  optionExplanations:
+    "1": "יש במספר שני אפסים בלבד. הלולאה עוצרת כש-`num` הופך ל-0, ולא סופרת אפס נוסף."
+    "2": "5 הוא מספר הספרות. המונה גדל רק כשהספרה היא 0."
+    "3": "`num % 10 == 0` מתקיים עבור הספרות 0 של המספר, ולא רק כש-`num` עצמו 0."
+
+- id: cs.control-flow.loops.031
+  type: output
+  difficulty: 2
+  tags: [digits]
+  prompt: מה יודפס?
+  code: |
+    int num = 0;
+    int digits = 0;
+    while (num > 0)
+    {
+        digits++;
+        num /= 10;
+    }
+    Console.WriteLine(digits);
+  options: ["0", "1", "10", "שגיאת קומפילציה"]
+  answer: 0
+  explanation: "התנאי `0 > 0` שקר כבר בבדיקה הראשונה, ולכן הגוף לא רץ אף פעם ומודפס 0. אבל למספר 0 יש ספרה אחת. לולאת `do-while` פותרת את זה: הגוף רץ לפחות פעם אחת, ו-0 נספר כספרה."
+  optionExplanations:
+    "1": "1 היה מודפס עם `do-while`. לולאת `while` בודקת את התנאי לפני הסיבוב הראשון."
+    "3": "הקוד תקין לגמרי. לולאה שלא רצה אף פעם איננה שגיאה."
+
+- id: cs.control-flow.loops.032
+  type: output
+  difficulty: 3
+  tags: [digits]
+  prompt: מה יודפס?
+  code: |
+    int num = 52847;
+    int result = 0;
+    while (num > 0)
+    {
+        int digit = num % 10;
+        if (digit % 2 == 1)
+            result = result * 10 + digit;
+        num /= 10;
+    }
+    Console.WriteLine(result);
+  options: ["75", "57", "12", "0"]
+  answer: 0
+  explanation: "הלולאה קוראת את הספרות מימין לשמאל: 7, 4, 8, 2, 5. רק 7 ו-5 אי-זוגיות, והן נבנות למספר חדש לפי סדר הקריאה: קודם 7, ואז `7 * 10 + 5 = 75`. בניית מספר בתבנית `result * 10 + digit` הופכת את הסדר של הספרות שנאספו."
+  optionExplanations:
+    "1": "57 הוא הסדר המקורי במספר. אבל הספרות נקראות מימין לשמאל, ולכן 7 נכנסת ראשונה."
+    "2": "12 הוא סכום הספרות האי-זוגיות. כאן בונים מהן מספר, לא מחברים אותן."
+    "3": "יש במספר ספרות אי-זוגיות, 5 ו-7, ולכן `result` משתנה."
+
+- id: cs.control-flow.loops.033
+  type: output
+  difficulty: 3
+  tags: [digits, flag]
+  prompt: מה יודפס?
+  code: |
+    int num = 1338;
+    bool increasing = true;
+    int prev = num % 10;
+    num /= 10;
+    while (num > 0)
+    {
+        int digit = num % 10;
+        if (digit >= prev)
+            increasing = false;
+        prev = digit;
+        num /= 10;
+    }
+    Console.WriteLine(increasing);
+  options: ["False", "True", "1338", "8"]
+  answer: 0
+  explanation: "`increasing` הוא משתנה דגל (Flag): מתחיל `true`, והופך ל-`false` ברגע שנמצאה ספרה שלא מתאימה. הלולאה משווה כל ספרה לספרה שמימינה. בזוג 3 ו-3 הספרה השמאלית לא קטנה מהימנית, ולכן הדגל הופך ל-`false` ונשאר כך."
+  optionExplanations:
+    "1": "הספרות לא עולות ממש: 3 מופיעה פעמיים ברצף, והתנאי `digit >= prev` תופס גם שוויון."
+    "2": "מודפס הדגל, משתנה בוליאני, ולא המספר."
+    "3": "8 הוא רק הערך ההתחלתי של `prev`. מודפס `increasing`."
+
+- id: cs.control-flow.loops.034
+  type: truefalse
+  difficulty: 1
+  tags: [sentinel]
+  prompt: "בלולאת זקיף (Sentinel), הערך שמסמן את סוף הקלט, למשל 1-, נכלל בחישוב כמו כל ערך אחר."
+  answer: false
+  explanation: "הזקיף רק מסמן שהקלט נגמר. בתבנית הנכונה קולטים לפני הלולאה ובסוף כל סיבוב, והתנאי `while (num != -1)` בודק כל ערך לפני שמשתמשים בו. כך הזקיף עוצר את הלולאה ואף פעם לא נכנס לסכום, למונה או למקסימום."
+
+- id: cs.control-flow.loops.035
+  type: single
+  difficulty: 1
+  tags: [sentinel]
+  prompt: "תוכנית קולטת ציונים בין 0 ל-100 עד שנקלט הציון 1-. הציון הראשון נקלט לפני הלולאה. איזה תנאי מתאים ללולאה?"
+  options:
+    - "`while (grade != -1)`"
+    - "`while (grade == -1)`"
+    - "`while (grade > 0)`"
+    - "`for (int i = 0; i < grade; i++)`"
+  answer: 0
+  explanation: "הלולאה צריכה להמשיך כל עוד הערך שנקלט אינו הזקיף, כלומר `grade != -1`. התנאי של `while` מתאר מתי ממשיכים, ולא מתי עוצרים."
+  optionExplanations:
+    "1": "התנאי הזה מתאר מתי לעצור. `while` ממשיכה כל עוד התנאי אמת, ולכן כאן היא לא תרוץ בכלל עבור ציון רגיל."
+    "2": "ציון 0 תקין, אבל התנאי `grade > 0` יעצור עליו את הלולאה."
+    "3": "`for` עם מונה מתאימה למספר סיבובים ידוע. כאן מספר הציונים לא ידוע מראש."
+
+- id: cs.control-flow.loops.036
+  type: output
+  difficulty: 2
+  tags: [nested]
+  prompt: מה יודפס?
+  code: |
+    for (int i = 1; i <= 3; i++)
+    {
+        for (int j = 1; j <= 3; j++)
+        {
+            Console.Write(i * j + " ");
+        }
+        Console.WriteLine();
+    }
+  options: ["1 2 3\n2 4 6\n3 6 9", "1 2 3\n4 5 6\n7 8 9", "1 2 3 2 4 6 3 6 9", "1 4 9"]
+  answer: 0
+  explanation: "בכל סיבוב של הלולאה החיצונית, הלולאה הפנימית רצה מההתחלה: 3 פעמים, עם `j` מ-1 עד 3. כך נוצרת לוח כפל קטן: כל שורה היא הכפולות של `i`. `Console.WriteLine()` שאחרי הלולאה הפנימית יורד שורה."
+  optionExplanations:
+    "1": "מודפסת המכפלה `i * j`, ולא מונה שרץ מ-1 עד 9."
+    "2": "`Console.WriteLine()` רץ בסוף כל סיבוב של הלולאה החיצונית, ולכן יש שלוש שורות."
+    "3": "הלולאה הפנימית רצה 3 פעמים בכל שורה, לא רק כש-`i` ו-`j` שווים."
+
+- id: cs.control-flow.loops.037
+  type: output
+  difficulty: 3
+  tags: [nested]
+  prompt: מה יודפס?
+  code: |
+    int count = 0;
+    for (int i = 1; i <= 4; i++)
+    {
+        for (int j = i; j <= 4; j++)
+        {
+            count++;
+        }
+    }
+    Console.WriteLine(count);
+  options: ["10", "16", "4", "6"]
+  answer: 0
+  explanation: "הלולאה הפנימית מתחילה מ-`i`, ולכן היא מתקצרת בכל סיבוב: 4 פעמים כש-`i` הוא 1, ואז 3, 2 ו-1. בסך הכול 4 + 3 + 2 + 1 = 10."
+  optionExplanations:
+    "1": "16 = 4 × 4 נכון רק כשהלולאה הפנימית מתחילה תמיד מ-1."
+    "2": "4 הוא מספר הסיבובים של הלולאה החיצונית. `count++` נמצא בפנימית."
+    "3": "6 = 3 + 2 + 1 מדלג על הסיבוב הראשון, שבו הלולאה הפנימית רצה 4 פעמים."
+
+- id: cs.control-flow.loops.038
+  type: output
+  difficulty: 1
+  tags: [nested]
+  prompt: מה יודפס?
+  code: |
+    for (int i = 1; i <= 4; i++)
+    {
+        for (int j = 1; j <= i; j++)
+        {
+            Console.Write(j);
+        }
+        Console.WriteLine();
+    }
+  options: ["1\n12\n123\n1234", "1\n22\n333\n4444", "1234\n123\n12\n1", "1\n2\n3\n4"]
+  answer: 0
+  explanation: "בשורה מספר `i` הלולאה הפנימית רצה `i` פעמים ומדפיסה את `j`, כלומר את המספרים מ-1 עד `i`. לכן כל שורה ארוכה באחת מהקודמת."
+  optionExplanations:
+    "1": "מודפס `j`, שמשתנה בתוך השורה, ולא `i`, שקבוע לאורך השורה."
+    "2": "`i` גדל מ-1 ל-4, ולכן השורות מתארכות."
+    "3": "הלולאה הפנימית מדפיסה כמה ספרות באותה שורה, כי `Console.Write` לא יורד שורה."
+
+- id: cs.control-flow.loops.039
+  type: output
+  difficulty: 2
+  tags: [nested]
+  prompt: מה יודפס?
+  code: |
+    int n = 3;
+    for (int i = 1; i <= n; i++)
+    {
+        for (int j = 1; j <= n - i; j++)
+            Console.Write(".");
+        for (int j = 1; j <= i; j++)
+            Console.Write("#");
+        Console.WriteLine();
+    }
+  options: ["..#\n.##\n###", "#..\n##.\n###", "...#\n..##\n.###", "#\n##\n###"]
+  answer: 0
+  explanation: "בכל שורה יש שתי לולאות פנימיות, זו אחרי זו. הראשונה מדפיסה `n - i` נקודות (2, 1, 0), והשנייה מדפיסה `i` סולמיות (1, 2, 3). כך כל שורה באורך 3, והסולמיות מיושרות לימין. בתבנית הזו מציירים משולש מיושר לימין, כשבמקום הנקודות שמים רווחים."
+  optionExplanations:
+    "1": "הנקודות מודפסות לפני הסולמיות, ולכן הן בצד שמאל."
+    "2": "בשורה הראשונה `n - i` הוא 2, לא 3."
+    "3": "הלולאה הראשונה מדפיסה נקודות בכל שורה שבה `n - i` גדול מ-0."
+
+- id: cs.control-flow.loops.040
+  type: bug
+  difficulty: 2
+  tags: [nested]
+  prompt: "הקוד אמור להדפיס, לכל מספר מ-1 עד 4, כמה מחלקים יש לו: `1 2 2 3`. בפועל מודפס `0 1 1 2`. איזו שורה צריך לתקן?"
+  code: |
+    for (int n = 1; n <= 4; n++)
+    {
+        int count = 0;
+        for (int d = 1; d < n; d++)
+        {
+            if (n % d == 0)
+                count++;
+        }
+        Console.Write(count + " ");
+    }
+  answer: 4
+  explanation: "כל מספר מתחלק בעצמו, אבל התנאי `d < n` עוצר לפני `n`, ולכן כל ספירה קטנה באחד. הגבול צריך להיות `d <= n`. שימו לב שהמונה מאופס נכון בתוך הלולאה החיצונית, לפני כל מספר חדש."
+  fixed: |
+    for (int n = 1; n <= 4; n++)
+    {
+        int count = 0;
+        for (int d = 1; d <= n; d++)
+        {
+            if (n % d == 0)
+                count++;
+        }
+        Console.Write(count + " ");
+    }
+
+- id: cs.control-flow.loops.041
+  type: bug
+  difficulty: 2
+  tags: [sentinel]
+  prompt: "הקוד אמור לחבר מספרים שנקלטים עד שנקלט 0, ולהדפיס את הסכום. בפועל התוכנית לא מסתיימת אף פעם. איזו שורה צריך לתקן?"
+  code: |
+    int sum = 0;
+    int num = int.Parse(Console.ReadLine());
+    while (num != 0)
+    {
+        sum += num;
+        int next = int.Parse(Console.ReadLine());
+    }
+    Console.WriteLine(sum);
+  answer: 6
+  explanation: "הקלט החדש נשמר במשתנה חדש, `next`, ולא ב-`num`. לכן `num` לא משתנה, התנאי `num != 0` נשאר אמת, והלולאה אינסופית (Infinite Loop). בלולאת זקיף הקליטה שבסוף הגוף חייבת לעדכן את המשתנה שהתנאי בודק."
+  fixed: |
+    int sum = 0;
+    int num = int.Parse(Console.ReadLine());
+    while (num != 0)
+    {
+        sum += num;
+        num = int.Parse(Console.ReadLine());
+    }
+    Console.WriteLine(sum);
+
+- id: cs.control-flow.loops.042
+  type: bug
+  difficulty: 1
+  tags: [average]
+  prompt: "הקוד אמור לקלוט 4 ציונים ולהדפיס את הממוצע שלהם. עבור הקלט 7, 8, 8, 8 צריך להיות מודפס `7.75`, אבל מודפס `7`. איזו שורה צריך לתקן?"
+  code: |
+    int sum = 0;
+    for (int i = 1; i <= 4; i++)
+    {
+        sum += int.Parse(Console.ReadLine());
+    }
+    double avg = sum / 4;
+    Console.WriteLine(avg);
+  answer: 6
+  explanation: "`sum / 4` היא חלוקה בין שני `int`, ולכן התוצאה נחתכת ל-7 עוד לפני שהיא נשמרת ב-`double`. צריך להמיר את אחד האגפים לפני החלוקה: `(double)sum / 4`."
+  fixed: |
+    int sum = 0;
+    for (int i = 1; i <= 4; i++)
+    {
+        sum += int.Parse(Console.ReadLine());
+    }
+    double avg = (double)sum / 4;
+    Console.WriteLine(avg);
+
+- id: cs.control-flow.loops.043
+  type: bug
+  difficulty: 2
+  tags: [digits]
+  prompt: "הקוד אמור להדפיס את סכום הספרות של 4096, כלומר `19`. בפועל מודפס `15`. איזו שורה צריך לתקן?"
+  code: |
+    int num = 4096;
+    int sum = 0;
+    while (num > 9)
+    {
+        sum += num % 10;
+        num /= 10;
+    }
+    Console.WriteLine(sum);
+  answer: 3
+  explanation: "התנאי `num > 9` עוצר כשנשארת ספרה אחת, ולכן הספרה השמאלית, 4, לא נכנסת לסכום: 6 + 9 + 0 = 15. כדי לעבור על כל הספרות ממשיכים כל עוד `num > 0`."
+  fixed: |
+    int num = 4096;
+    int sum = 0;
+    while (num > 0)
+    {
+        sum += num % 10;
+        num /= 10;
+    }
+    Console.WriteLine(sum);
+
+- id: cs.control-flow.loops.044
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int count = 0;
+    int sum = 0;
+    for (int i = 10; i <= 30; i += 5)
+    {
+        if (i % 10 == 0)
+            count++;
+        else
+            sum += i;
+    }
+    Console.WriteLine(count + " " + sum);
+  options: ["3 40", "2 40", "3 100", "5 100"]
+  answer: 0
+  explanation: "`i` עובר על 10, 15, 20, 25 ו-30. המונה סופר את הכפולות של 10 (10, 20, 30), והצובר מחבר רק את האחרים: 15 + 25 = 40. בגלל ה-`else`, כל ערך הולך רק לאחד מהם."
+  optionExplanations:
+    "1": "התנאי `i <= 30` כולל את 30, שהוא כפולה של 10."
+    "2": "100 הוא הסכום של כל הערכים. בגלל ה-`else`, כפולות של 10 לא מתווספות לסכום."
+    "3": "המונה גדל רק כשהתנאי מתקיים, לא בכל סיבוב."
+
+- id: cs.control-flow.loops.045
+  type: output
+  difficulty: 1
+  tags: [input-validation]
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int grade;
+    do
+    {
+        grade = int.Parse(Console.ReadLine());
+    }
+    while (grade < 0 || grade > 100);
+    Console.WriteLine(grade);
+  input: |
+    120
+    -5
+    88
+  options: ["88", "120", "-5", "120\n-5\n88"]
+  answer: 0
+  explanation: "זו בדיקת תקינות קלט (Input Validation) עם `do-while`: קולטים לפחות פעם אחת, וחוזרים כל עוד הערך מחוץ לטווח. 120 ו-5- לא תקינים, ו-88 תקין, אז הלולאה נגמרת ומודפס רק 88."
+  optionExplanations:
+    "1": "120 גדול מ-100, ולכן התנאי אמת והלולאה קולטת שוב."
+    "2": "5- קטן מ-0, ולכן גם אחריו הלולאה קולטת שוב."
+    "3": "ההדפסה נמצאת אחרי הלולאה, ולכן היא רצה פעם אחת בלבד."
+
+- id: cs.control-flow.loops.046
+  type: output
+  difficulty: 2
+  tags: [flag]
+  prompt: מה יודפס?
+  code: |
+    int n = 91;
+    bool isPrime = true;
+    for (int d = 2; d < n; d++)
+    {
+        if (n % d == 0)
+            isPrime = false;
+    }
+    Console.WriteLine(isPrime);
+  options: ["False", "True"]
+  answer: 0
+  explanation: "91 נראה ראשוני, אבל 91 = 7 × 13. כש-`d` הוא 7, `91 % 7 == 0`, והדגל הופך ל-`false`. דגל שהפך ל-`false` לא חוזר ל-`true`, כי אף שורה לא מחזירה אותו."
+  optionExplanations:
+    "1": "91 מתחלק ב-7 וב-13. הלולאה בודקת את כל המחלקים מ-2 עד 90, ולכן היא מוצאת אותם."
+
+- id: cs.control-flow.loops.047
+  type: output
+  difficulty: 2
+  tags: [sentinel, average]
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int count = 0, pass = 0, sum = 0;
+    int grade = int.Parse(Console.ReadLine());
+    while (grade != -1)
+    {
+        count++;
+        sum += grade;
+        if (grade >= 55)
+            pass++;
+        grade = int.Parse(Console.ReadLine());
+    }
+    Console.WriteLine(pass + " " + (double)sum / count);
+  input: |
+    70
+    40
+    90
+    55
+    -1
+  options: ["3 63.75", "2 63.75", "3 63", "4 63.75"]
+  answer: 0
+  explanation: "נקלטו 4 ציונים, הסכום 255, והממוצע `(double)255 / 4 = 63.75`. ההמרה ל-`double` קודמת לחלוקה, ולכן החלוקה עשרונית. עברו 3 תלמידים: 70, 90 ו-55, כי התנאי `>= 55` כולל את 55."
+  optionExplanations:
+    "1": "55 עומד בתנאי `grade >= 55`, ולכן גם הוא נספר."
+    "2": "`(double)sum` הופך את החלוקה לעשרונית, ולכן החלק העשרוני לא נחתך."
+    "3": "המונה `pass` גדל רק לציונים של 55 ומעלה, ו-40 לא עובר."
+
+- id: cs.control-flow.loops.048
+  type: order
+  difficulty: 2
+  tags: [algorithm, digits, max]
+  prompt: סדרו את השורות כך שהתוכנית תדפיס את הספרה הגדולה ביותר במספר.
+  code: |
+    int num = 2639;
+    int max = 0;
+    while (num > 0)
+    {
+        int digit = num % 10;
+        if (digit > max)
+            max = digit;
+        num /= 10;
+    }
+    Console.WriteLine(max);
+  output: "9"
+  anyOrder: [[1, 2], [[6, 7], 8]]
+  explanation: "בכל סיבוב שולפים את ספרת האחדות ל-`digit`, ורק אחר כך מוחקים אותה עם `num /= 10`. אחרי שהספרה שמורה ב-`digit`, אפשר למחוק אותה לפני ההשוואה או אחריה. אם מוחקים לפני השליפה, הספרה 9 הולכת לאיבוד. כאן מותר לאתחל את `max` ל-0, כי ספרה לא יכולה להיות שלילית."
+
+- id: cs.control-flow.loops.049
+  type: order
+  difficulty: 1
+  tags: [algorithm, nested]
+  prompt: "סדרו את השורות כך שהתוכנית תדפיס משולש: בשורה מספר `i` הספרה `i`, `i` פעמים."
+  code: |
+    for (int i = 1; i <= 3; i++)
+    {
+        for (int j = 1; j <= i; j++)
+        {
+            Console.Write(i);
+        }
+        Console.WriteLine();
+    }
+  output: "1\n22\n333"
+  explanation: "הלולאה הפנימית מדפיסה את השורה, וירידת השורה `Console.WriteLine()` באה אחריה, אבל עדיין בתוך הלולאה החיצונית. אם ירידת השורה בתוך הלולאה הפנימית, כל ספרה תודפס בשורה משלה."
+
+- id: cs.control-flow.loops.050
+  type: order
+  difficulty: 3
+  tags: [algorithm, digits]
+  prompt: "סדרו את השורות כך שהתוכנית תבדוק אם 12321 הוא פלינדרום, כלומר נקרא אותו דבר משני הכיוונים."
+  code: |
+    int num = 12321;
+    int copy = num, rev = 0;
+    while (copy > 0)
+    {
+        rev = rev * 10 + copy % 10;
+        copy /= 10;
+    }
+    Console.WriteLine(rev == num);
+  output: "True"
+  explanation: "הופכים עותק של המספר, ולא את המספר עצמו, כי בסוף צריך להשוות את ההפוך למקור. אם הלולאה הייתה מחלקת את `num`, בסוף הוא היה 0. בכל סיבוב מוסיפים את ספרת האחדות ל-`rev` ורק אחר כך מוחקים אותה מ-`copy`."
+
+- id: cs.control-flow.loops.051
+  type: cleaner
+  difficulty: 1
+  prompt: שתי הגרסאות קולטות 10 מספרים ומדפיסות את הסכום. איזו נקייה יותר?
+  options:
+    - |
+      int sum = 0;
+      for (int i = 1; i <= 10; i++)
+      {
+          sum += int.Parse(Console.ReadLine());
+      }
+      Console.WriteLine(sum);
+    - |
+      int sum = 0;
+      int i = 1;
+      while (i <= 10)
+      {
+          sum += int.Parse(Console.ReadLine());
+          i++;
+      }
+      Console.WriteLine(sum);
+  answer: 0
+  explanation: "כשידוע מראש כמה פעמים חוזרים, `for` מרכזת את המונה, התנאי והקידום בשורה אחת. כך רואים מיד שהלולאה רצה 10 פעמים, וקשה לשכוח את הקידום."
+  optionExplanations:
+    "1": "ב-`while` המונה מוגדר לפני הלולאה ומקודם בסוף הגוף. קל לשכוח את `i++` ולקבל לולאה אינסופית. `while` מתאימה כשמספר הסיבובים לא ידוע, כמו בלולאת זקיף."
+
+- id: cs.control-flow.loops.052
+  type: single
+  difficulty: 1
+  prompt: "כמה פעמים ירוץ הגוף של הלולאה `for (int i = 5; i > 0; i -= 2)`?"
+  options: ["3", "2", "5", "4"]
+  answer: 0
+  explanation: "`i` מקבל את הערכים 5, 3 ו-1, והגוף רץ עבור כל אחד מהם. אחרי 1, `i` הופך ל-1-, התנאי `i > 0` שקר, והלולאה נגמרת. כדאי לכתוב את הערכים בטבלת מעקב (Trace Table) במקום לנחש."
+  optionExplanations:
+    "1": "גם 1 גדול מ-0, ולכן יש סיבוב שלישי."
+    "2": "`i` יורד ב-2 בכל סיבוב, לא ב-1."
+    "3": "אחרי 1 הערך הבא הוא 1-, שלא מקיים את התנאי."
+
+- id: cs.control-flow.loops.053
+  type: single
+  difficulty: 2
+  tags: [max]
+  prompt: "תוכנית קולטת מספרים שלמים כלשהם בלולאה ומחפשת את הקטן מביניהם. לאיזה ערך כדאי לאתחל את `min` לפני הלולאה?"
+  options:
+    - "לערך הראשון שנקלט"
+    - "ל-0"
+    - "ל-1-"
+    - "למספר הערכים שייקלטו"
+  answer: 0
+  explanation: "המינימום מתחיל מאחד הערכים עצמם, בדרך כלל הראשון, ואז כל ערך קטן ממנו מחליף אותו. ערך קבוע כמו 0 עלול להיות קטן מכל הקלט, ואז הוא יודפס אף שלא נקלט בכלל."
+  optionExplanations:
+    "1": "אם כל המספרים חיוביים, אף אחד מהם לא קטן מ-0, ויודפס 0 שלא נקלט."
+    "2": "אם כל המספרים גדולים מ-1-, יודפס 1- שלא נקלט."
+    "3": "למספר הערכים אין קשר לערכים עצמם."
+
+- id: cs.control-flow.loops.054
+  type: truefalse
+  difficulty: 1
+  tags: [nested]
+  prompt: "אם לולאה חיצונית רצה 4 פעמים, ובכל סיבוב שלה הלולאה הפנימית רצה 5 פעמים, הגוף של הלולאה הפנימית רץ בסך הכול 20 פעמים."
+  answer: true
+  explanation: "הלולאה הפנימית רצה מההתחלה בכל סיבוב של החיצונית: 5 פעמים, 4 פעמים, כלומר 4 × 5 = 20. כשהגבול של הפנימית תלוי במונה של החיצונית, כמו `j <= i`, צריך לחבר את מספר הסיבובים של כל שורה במקום לכפול."
+
+- id: cs.control-flow.loops.055
+  type: truefalse
+  difficulty: 2
+  prompt: "הלולאה `for (int i = 0; i < 10; i--)` רצה 10 פעמים."
+  answer: false
+  explanation: "`i--` מקטין את `i`: 0, 1-, 2- וכן הלאה, וכל הערכים האלה קטנים מ-10. התנאי לא נהיה שקר בזמן סביר, והלולאה כמעט אינסופית. כדי לרוץ 10 פעמים צריך `i++`. כשכותבים לולאה, בדקו שהקידום מקרב את המונה לגבול."
+
+- id: cs.control-flow.loops.056
+  type: output
+  difficulty: 3
+  tags: [sentinel]
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int prev = int.Parse(Console.ReadLine());
+    int count = 0;
+    int num = int.Parse(Console.ReadLine());
+    while (num != 0)
+    {
+        if (num > prev)
+            count++;
+        prev = num;
+        num = int.Parse(Console.ReadLine());
+    }
+    Console.WriteLine(count);
+  input: |
+    3
+    5
+    4
+    8
+    9
+    0
+  options: ["3", "2", "4", "1"]
+  answer: 0
+  explanation: "`prev` שומר את הערך הקודם, וכל ערך חדש מושווה אליו: 5 > 3 כן, 4 > 5 לא, 8 > 4 כן, 9 > 8 כן. אחרי ההשוואה `prev` מתעדכן לערך הנוכחי. לכן נספרו 3 עליות."
+  optionExplanations:
+    "1": "`prev` מתעדכן בכל סיבוב, ולכן 8 מושווה ל-4 ולא ל-5."
+    "2": "4 לא גדול מ-5, ולכן אינו נספר."
+    "3": "כל ערך מושווה לקודם לו, לא רק לערך הראשון."
+
+- id: cs.control-flow.loops.057
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    string s = "";
+    for (int i = 1; i <= 4; i++)
+    {
+        s = i + s;
+    }
+    Console.WriteLine(s);
+  options: ["4321", "1234", "10", "4"]
+  answer: 0
+  explanation: "כש-`s` היא מחרוזת, `i + s` משרשר (Concatenation) ולא מחבר. כל מספר חדש נכתב משמאל למה שכבר נבנה: \"1\", \"21\", \"321\" ולבסוף \"4321\"."
+  optionExplanations:
+    "1": "1234 היה מתקבל מ-`s = s + i`. כאן `i` נכתב לפני `s`."
+    "2": "10 הוא סכום המספרים. מחרוזת ומספר מתחברים בשרשור, לא בחיבור."
+    "3": "`s` צוברת את כל המספרים, ולא שומרת רק את האחרון."

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { loadContent } from '../../src/lib/content';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { loadClasses, loadContent, ContentError } from '../../src/lib/content';
 import { inline, bilingual } from '../../src/lib/text';
 
 describe('content', () => {
@@ -10,6 +13,24 @@ describe('content', () => {
       const blueprint = Object.values(l.simulation.blueprint).reduce((a, b) => a + b, 0);
       expect(blueprint).toBe(l.simulation.questions);
     }
+  });
+});
+
+describe('classes', () => {
+  const langs = loadContent();
+  it('loads every class with its current topic last', () => {
+    const classes = loadClasses(langs);
+    expect(classes.length).toBeGreaterThan(0);
+    for (const c of classes) expect(c.topics.at(-1)!.questionCount).toBeGreaterThan(0);
+  });
+  it('rejects a topic that does not exist', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'classes-'));
+    fs.mkdirSync(path.join(dir, 'classes'));
+    fs.writeFileSync(
+      path.join(dir, 'classes', 'x.yaml'),
+      'id: x\ntitle_he: כיתה\ntitle_en: Class\nlang: csharp\ndescription_he: תיאור של הכיתה\ntopics: [basics/nope]\nupdated: 2026-01-01\n',
+    );
+    expect(() => loadClasses(langs, dir)).toThrow(ContentError);
   });
 });
 

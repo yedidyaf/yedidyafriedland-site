@@ -17,6 +17,7 @@ the goal is to make the owner known as a programming teacher, so quality and SEO
 - C# snippets are verified in CI (`npm run verify:csharp` needs the .NET 8 SDK).
 
 ## Layout
-- `content/` YAML questions; `src/lib/` pure logic (schema, content loader, scoring, exam, storage);
+- `content/` YAML questions; `content/classes/<id>.yaml` school classes (page `/class/<id>/`,
+  how to move a class forward: `docs/CLASSES.md`); `src/lib/` pure logic (schema, content loader, scoring, exam, storage);
   `src/components/` Preact islands (ExamApp, QuestionCard, ProgressApp, SettingsApp);
   `src/pages/` Astro pages, `/data/<lang>/*.json` is generated at build time.

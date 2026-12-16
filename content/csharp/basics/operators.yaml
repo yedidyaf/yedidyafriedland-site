@@ -253,3 +253,399 @@
   output: "2:3:4"
   anyOrder: [[4, 5]]
   explanation: "האלגוריתם עובד כמו פירוק לספרות, רק בבסיס 60: `total % 60` נותן את השניות שלא נכנסו לדקה שלמה, ו-`total / 60` הופך את `total` לדקות. את השניות שומרים לפני העדכון של `total`, אחרת מקבלים שארית של דקות. אחרי העדכון, `% 60` נותן דקות ו-`/ 60` נותן שעות, ואת שתי השורות האלה אפשר לכתוב בכל סדר."
+
+- id: cs.basics.operators.025
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(17 / 5 + 17 % 5);
+  options: ["5", "5.4", "32", "3.4"]
+  answer: 0
+  explanation: "`17 / 5` בין שני `int` הוא 3 (חלוקה שלמה), ו-`17 % 5` הוא השארית 2. התוצאה 3 + 2 = 5. אלה שני חלקי החלוקה: 17 = 5 × 3 + 2."
+  optionExplanations:
+    "1": "17 / 5 הוא 3 ולא 3.4, כי שני המספרים שלמים."
+    "2": "זה חיבור של שני מספרים, לא שרשור של מחרוזות."
+    "3": "החלוקה שלמה, ו-`%` מוסיף את השארית ולא חלק עשרוני."
+
+- id: cs.basics.operators.026
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(10 - 4 - 3);
+    Console.WriteLine(10 - (4 - 3));
+  options: ["3\n9", "9\n9", "3\n3", "9\n3"]
+  answer: 0
+  explanation: "אופרטורים באותה רמת קדימות מחושבים משמאל לימין: `(10 - 4) - 3 = 3`. הסוגריים בשורה השנייה מחשבים קודם `4 - 3 = 1`, ולכן התוצאה 9."
+  optionExplanations:
+    "1": "בלי סוגריים, החיסור הראשון מתבצע קודם: 10 - 4 ואז מינוס 3."
+    "2": "הסוגריים משנים את סדר החישוב, ולכן התוצאות שונות."
+    "3": "הסדר הפוך: השורה הראשונה היא בלי סוגריים."
+
+- id: cs.basics.operators.027
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    int x = 14;
+    x %= 4;
+    x *= x + 1;
+    Console.WriteLine(x);
+  options: ["6", "5", "2", "15"]
+  answer: 0
+  explanation: "`x %= 4` מציב ב-`x` את השארית של 14 ב-4, כלומר 2. ב-`x *= x + 1` הצד הימני מחושב כולו קודם: `x + 1` הוא 3, ואז `x = x * 3`, כלומר 6. זה לא `x * x + 1`."
+  optionExplanations:
+    "1": "5 הוא `x * x + 1`. אבל `x *= x + 1` הוא `x = x * (x + 1)`."
+    "2": "2 הוא הערך אחרי השורה השנייה. השורה השלישית משנה אותו."
+    "3": "`%=` מציב את השארית, ולא מחבר אותה."
+
+- id: cs.basics.operators.028
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(1 + 2 + "3" + 4 + 5);
+  options: ["3345", "15", "12345", "339"]
+  answer: 0
+  explanation: "החישוב משמאל לימין. `1 + 2` הם שני מספרים, ולכן 3. אחר כך `3 + \"3\"` הוא שרשור (Concatenation) של מחרוזת, \"33\". מכאן והלאה כל `+` משרשר: \"334\" ואז \"3345\"."
+  optionExplanations:
+    "1": "ברגע שאחד האגפים הוא מחרוזת, `+` משרשר ולא מחבר."
+    "2": "`1 + 2` מחושב לפני שמגיעים למחרוזת, ולכן הוא חיבור של מספרים."
+    "3": "אחרי המחרוזת, `4` ו-`5` משורשרים אחד אחד, ולא מחוברים קודם ל-9."
+
+- id: cs.basics.operators.029
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine("Sum: " + 4 + 6);
+    Console.WriteLine("Sum: " + (4 + 6));
+  options: ["Sum: 46\nSum: 10", "Sum: 10\nSum: 10", "Sum: 46\nSum: 46", "Sum: 10\nSum: 46"]
+  answer: 0
+  explanation: "בשורה הראשונה `\"Sum: \" + 4` הוא כבר מחרוזת, ולכן גם 6 משורשר אליה. בשורה השנייה הסוגריים מחשבים קודם `4 + 6 = 10`, ורק אז משרשרים. כשמדפיסים חישוב בתוך טקסט, שמים אותו בסוגריים."
+  optionExplanations:
+    "1": "בלי סוגריים, החישוב משמאל לימין מתחיל מהמחרוזת, ולכן 4 ו-6 משורשרים."
+    "2": "הסוגריים בשורה השנייה גורמים לחיבור מספרי לפני השרשור."
+    "3": "הסדר הפוך: הסוגריים נמצאים בשורה השנייה."
+
+- id: cs.basics.operators.030
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int b = 7;
+    double c = 7;
+    Console.WriteLine(b / 2);
+    Console.WriteLine(c / 2);
+    Console.WriteLine(b / 2.0);
+  options: ["3\n3.5\n3.5", "3\n3\n3.5", "3.5\n3.5\n3.5", "3\n3.5\n3"]
+  answer: 0
+  explanation: "החלוקה שלמה רק כששני האגפים שלמים. `b / 2` הם שני `int`, ולכן 3. ב-`c / 2` האגף השמאלי `double`, ובשורה האחרונה `2.0` הוא `double`, ולכן בשתיהן 3.5. מספיק אגף אחד עשרוני כדי שהחלוקה תהיה עשרונית."
+  optionExplanations:
+    "1": "`c` הוא `double`, ולכן `c / 2` חלוקה עשרונית."
+    "2": "`b` ו-2 שניהם `int`, ולכן `b / 2` חלוקה שלמה."
+    "3": "`2.0` הוא ליטרל `double`, ולכן `b / 2.0` עשרוני."
+
+- id: cs.basics.operators.031
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(7.5 % 2);
+  options: ["1.5", "1", "3.75", "שגיאת קומפילציה"]
+  answer: 0
+  explanation: "ב-C# האופרטור `%` עובד גם על מספרים עשרוניים: 2 נכנס ב-7.5 שלוש פעמים (6), והשארית 1.5."
+  optionExplanations:
+    "1": "השארית לא נחתכת למספר שלם כשהאגפים עשרוניים."
+    "2": "3.75 הוא תוצאת החלוקה `7.5 / 2`, לא השארית."
+    "3": "`%` מוגדר גם ל-`double`, ולכן הקוד מתקמפל."
+
+- id: cs.basics.operators.032
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int x = 10;
+    int y = x-- - 3;
+    Console.WriteLine(x + " " + y);
+  options: ["9 7", "9 6", "10 7", "7 9"]
+  answer: 0
+  explanation: "`x--` (Postfix) מחזיר את הערך הנוכחי, 10, ורק אחר כך מקטין את `x` ל-9. לכן `y = 10 - 3 = 7`."
+  optionExplanations:
+    "1": "6 היה יוצא מ-`--x`, שמקטין קודם. `x--` מחזיר את הערך הישן."
+    "2": "`x--` מקטין את `x`, ולכן בהדפסה הוא 9."
+    "3": "קודם מודפס `x` ואחריו `y`."
+
+- id: cs.basics.operators.033
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int count = 3;
+    Console.WriteLine(--count);
+    Console.WriteLine(count--);
+    Console.WriteLine(count);
+  options: ["2\n2\n1", "3\n2\n1", "2\n1\n1", "2\n2\n2"]
+  answer: 0
+  explanation: "`--count` (Prefix) מקטין קודם ומחזיר את הערך החדש, 2. `count--` (Postfix) מחזיר את הערך הנוכחי, 2, ורק אחר כך מקטין ל-1. השורה האחרונה מדפיסה 1."
+  optionExplanations:
+    "1": "`--count` מקטין לפני ההדפסה, ולכן לא מודפס 3."
+    "2": "`count--` מדפיס את הערך שלפני ההקטנה, 2."
+    "3": "`count--` מקטין את `count` אחרי ההדפסה, ולכן בשורה האחרונה הוא 1."
+
+- id: cs.basics.operators.034
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    int a = 5, b = 5;
+    Console.WriteLine(a == b);
+    Console.WriteLine(a != b);
+    Console.WriteLine(a >= b);
+  options: ["True\nFalse\nTrue", "True\nFalse\nFalse", "True\nTrue\nTrue", "False\nFalse\nTrue"]
+  answer: 0
+  explanation: "אופרטורי השוואה (Comparison) מחזירים `bool`. `a == b` אמת, `a != b` (שונה) שקר, ו-`a >= b` אמת, כי «גדול או שווה» מתקיים גם בשוויון."
+  optionExplanations:
+    "1": "`>=` כולל שוויון, ולכן `5 >= 5` אמת."
+    "2": "`!=` פירושו «שונה מ-». 5 לא שונה מ-5."
+    "3": "`==` משווה ערכים, ו-`a` ו-`b` שווים."
+
+- id: cs.basics.operators.035
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    bool a = true, b = false, c = false;
+    Console.WriteLine(a || b && c);
+    Console.WriteLine((a || b) && c);
+  options: ["True\nFalse", "False\nFalse", "True\nTrue", "False\nTrue"]
+  answer: 0
+  explanation: "ל-`&&` קדימות גבוהה מ-`||`, כמו כפל לפני חיבור. לכן השורה הראשונה היא `a || (b && c)`, כלומר `true || false`, שהוא `True`. בשורה השנייה הסוגריים מחשבים קודם `a || b` (אמת), ואז `true && false` נותן `False`."
+  optionExplanations:
+    "1": "בלי סוגריים, `b && c` מחושב קודם, ו-`a` אמת, ולכן כל ה-`||` אמת."
+    "2": "בשורה השנייה `c` שקר, ולכן `&&` איתו נותן שקר."
+    "3": "הסדר הפוך: דווקא השורה עם הסוגריים נותנת `False`."
+
+- id: cs.basics.operators.036
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    int minutes = 135;
+    Console.WriteLine(minutes / 60 + ":" + minutes % 60);
+  options: ["2:15", "2.25:15", "2:25", "135:0"]
+  answer: 0
+  explanation: "`135 / 60` בחלוקה שלמה הוא 2 שעות שלמות, ו-`135 % 60` הוא השארית, 15 דקות. ל-`/` ול-`%` קדימות גבוהה מ-`+`, ולכן הם מחושבים לפני השרשור."
+  optionExplanations:
+    "1": "שני האגפים `int`, ולכן החלוקה שלמה."
+    "2": "השארית של 135 ב-60 היא 15, לא 25."
+    "3": "`/` ו-`%` מחושבים לפני השרשור, ולכן מודפסות שעות ודקות."
+
+- id: cs.basics.operators.037
+  type: output
+  difficulty: 2
+  tags: [digits]
+  prompt: מה יודפס?
+  code: |
+    int num = 5826;
+    Console.WriteLine(num / 1000);
+    Console.WriteLine(num % 100);
+    Console.WriteLine(num / 10 % 10);
+  options: ["5\n26\n2", "5\n6\n2", "5.826\n26\n2", "5\n26\n82"]
+  answer: 0
+  explanation: "חלוקה שלמה ב-1000 משאירה רק את ספרת האלפים, 5. `% 100` משאיר את שתי הספרות האחרונות, 26. `num / 10 % 10` קודם מוריד את האחדות (582) ואז לוקח את הספרה האחרונה, ספרת העשרות 2."
+  optionExplanations:
+    "1": "`% 100` משאיר שתי ספרות, לא אחת."
+    "2": "החלוקה בין שני `int` שלמה, ולכן אין חלק עשרוני."
+    "3": "אחרי `/ 10` נשאר 582, ו-`% 10` לוקח ממנו רק את 2."
+
+- id: cs.basics.operators.038
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(-7 / 2);
+    Console.WriteLine(-7 % 2);
+  options: ["-3\n-1", "-4\n1", "-3\n1", "-3.5\n-1"]
+  answer: 0
+  explanation: "ב-C# חלוקה שלמה חותכת לכיוון 0, ולכן `-7 / 2` הוא 3- ולא 4-. השארית שומרת על הסימן של המחולק: `-7 = 2 × (-3) + (-1)`, ולכן השארית 1-. לכן בדיקת אי-זוגיות כותבים `n % 2 != 0` ולא `n % 2 == 1`."
+  optionExplanations:
+    "1": "C# לא מעגל כלפי מטה אלא חותך לכיוון 0, ולכן 3-."
+    "2": "השארית ב-C# מקבלת את הסימן של המחולק, 7-."
+    "3": "שני האגפים `int`, ולכן החלוקה שלמה."
+
+- id: cs.basics.operators.039
+  type: output
+  difficulty: 3
+  tags: [swap]
+  prompt: מה יודפס?
+  code: |
+    int a = 5, b = 8;
+    a = a + b;
+    b = a - b;
+    a = a - b;
+    Console.WriteLine(a + " " + b);
+  options: ["8 5", "5 8", "13 5", "8 13"]
+  answer: 0
+  explanation: "כדאי לעקוב בטבלה. אחרי השורה השנייה `a` הוא 13. אחר כך `b = 13 - 8 = 5`, ו-`a = 13 - 5 = 8`. הערכים הוחלפו בלי משתנה עזר. בקוד אמיתי עדיף משתנה עזר `temp`, כי הוא ברור יותר."
+  optionExplanations:
+    "1": "כל השמה משנה את המשתנה, והשורות הבאות משתמשות בערך החדש."
+    "2": "בשורה האחרונה `a` מקבל `13 - 5`, כלומר 8."
+    "3": "בשורה השלישית `b` מקבל `13 - 8`, כלומר 5."
+
+- id: cs.basics.operators.040
+  type: bug
+  difficulty: 1
+  prompt: "הקוד אמור להדפיס את הממוצע של שלושה ציונים, `80`. בפועל מודפס מספר גדול בהרבה. איזו שורה צריך לתקן?"
+  code: |
+    int a = 80, b = 90, c = 70;
+    double avg = a + b + c / 3.0;
+    Console.WriteLine(avg);
+  answer: 2
+  explanation: "לחילוק קדימות גבוהה מחיבור, ולכן רק `c` מחולק ב-3, והתוצאה היא `80 + 90 + 23.33`. צריך סוגריים סביב הסכום: `(a + b + c) / 3.0`."
+  fixed: |
+    int a = 80, b = 90, c = 70;
+    double avg = (a + b + c) / 3.0;
+    Console.WriteLine(avg);
+
+- id: cs.basics.operators.041
+  type: bug
+  difficulty: 1
+  tags: [digits]
+  prompt: "הקוד אמור להדפיס את ספרת האחדות של 1234, כלומר `Last digit: 4`. איזו שורה צריך לתקן?"
+  code: |
+    int num = 1234;
+    int last = num / 10;
+    Console.WriteLine("Last digit: " + last);
+  answer: 2
+  explanation: "`num / 10` מוחק את ספרת האחדות ומשאיר 123. את ספרת האחדות עצמה נותנת השארית: `num % 10`."
+  fixed: |
+    int num = 1234;
+    int last = num % 10;
+    Console.WriteLine("Last digit: " + last);
+
+- id: cs.basics.operators.042
+  type: bug
+  difficulty: 2
+  prompt: "הקוד אמור להמיר 25 מעלות צלזיוס לפרנהייט, ולהדפיס `77`. בפועל מודפס `57`. איזו שורה צריך לתקן?"
+  code: |
+    double c = 25;
+    double f = 9 / 5 * c + 32;
+    Console.WriteLine(f);
+  answer: 2
+  explanation: "החישוב משמאל לימין, ו-`9 / 5` הוא חלוקה בין שני `int`, ולכן 1 ולא 1.8. זה קורה לפני שמגיעים ל-`c`. כותבים `9.0 / 5` או `9 * c / 5`, כדי שהחלוקה תהיה עשרונית."
+  fixed: |
+    double c = 25;
+    double f = 9.0 / 5 * c + 32;
+    Console.WriteLine(f);
+
+- id: cs.basics.operators.043
+  type: bug
+  difficulty: 1
+  prompt: "הקוד אמור להדפיס כמה שניות יש בשעתיים ו-30 דקות, כלומר `9000`. איזו שורה צריך לתקן?"
+  code: |
+    int hours = 2;
+    int minutes = 30;
+    int totalSeconds = hours * 60 + minutes * 60;
+    Console.WriteLine(totalSeconds);
+  answer: 3
+  explanation: "בשעה יש 3600 שניות, לא 60. השורה מחשבת את השעות בדקות ואת הדקות בשניות, ומחברת יחידות שונות. הנוסחה הנכונה: `hours * 3600 + minutes * 60`."
+  fixed: |
+    int hours = 2;
+    int minutes = 30;
+    int totalSeconds = hours * 3600 + minutes * 60;
+    Console.WriteLine(totalSeconds);
+
+- id: cs.basics.operators.044
+  type: single
+  difficulty: 2
+  tags: [digits]
+  prompt: "איזה ביטוי נותן את ספרת העשרות של מספר שלם חיובי `n`?"
+  options: ["`n / 10 % 10`", "`n % 10 / 10`", "`n % 100`", "`n / 100`"]
+  answer: 0
+  explanation: "`n / 10` מוחק את ספרת האחדות, וכך ספרת העשרות הופכת לאחרונה. `% 10` שולף אותה. לדוגמה, עבור 4725: 472 ואז 2."
+  optionExplanations:
+    "1": "`n % 10` היא ספרה אחת, וחלוקה שלמה שלה ב-10 תמיד נותנת 0."
+    "2": "`n % 100` נותן את שתי הספרות האחרונות, לא רק את העשרות."
+    "3": "`n / 100` מוחק את שתי הספרות האחרונות, כולל ספרת העשרות."
+
+- id: cs.basics.operators.045
+  type: single
+  difficulty: 2
+  prompt: "מה ערכו של הביטוי `5 + 3 * 2 > 10 && 4 % 3 == 1`?"
+  options: ["`true`", "`false`", "`11`", "שגיאת קומפילציה"]
+  answer: 0
+  explanation: "סדר הקדימות: קודם `*` ו-`%`, אחר כך `+`, אחר כך השוואות, ובסוף `&&`. `5 + 6 = 11`, ו-`11 > 10` אמת. `4 % 3 = 1`, ו-`1 == 1` אמת. אמת וגם אמת נותן `true`."
+  optionExplanations:
+    "1": "שני צדי ה-`&&` אמת: 11 גדול מ-10, והשארית של 4 ב-3 היא 1."
+    "2": "11 הוא רק חלק מהביטוי. ההשוואות וה-`&&` הופכים את התוצאה ל-`bool`."
+    "3": "סדר הקדימות גורם לכל חלק להיות מהטיפוס הנכון, ולכן הביטוי תקין."
+
+- id: cs.basics.operators.046
+  type: single
+  difficulty: 1
+  prompt: "איזה ביטוי בודק אם המספר `n` מתחלק גם ב-3 וגם ב-5?"
+  options:
+    - "`n % 3 == 0 && n % 5 == 0`"
+    - "`n % 3 == 0 || n % 5 == 0`"
+    - "`n % 8 == 0`"
+    - "`n / 15 == 0`"
+  answer: 0
+  explanation: "מספר מתחלק ב-3 כשהשארית בחלוקה ב-3 היא 0. «גם וגם» הוא `&&`. אפשר גם `n % 15 == 0`, כי 3 ו-5 זרים."
+  optionExplanations:
+    "1": "`||` מתקיים כבר אם המספר מתחלק באחד מהם, למשל 9."
+    "2": "חלוקה ב-8 לא קשורה לחלוקה ב-3 וב-5."
+    "3": "`n / 15 == 0` מתקיים לכל מספר קטן מ-15, למשל 7."
+
+- id: cs.basics.operators.047
+  type: truefalse
+  difficulty: 1
+  prompt: "כשהן כתובות כפקודה לבד בשורה, `x++;`, `x += 1;` ו-`x = x + 1;` עושות אותו דבר."
+  answer: true
+  explanation: "שלושתן מגדילות את `x` ב-1. ההבדל בין `x++` ל-`++x` חשוב רק כשמשתמשים בערך שלהם בתוך ביטוי, למשל `y = x++`."
+
+- id: cs.basics.operators.048
+  type: truefalse
+  difficulty: 1
+  prompt: "ב-C# התוצאה של `10 / 4` היא 2.5."
+  answer: false
+  explanation: "10 ו-4 הם `int`, ולכן החלוקה שלמה והתוצאה 2. כדי לקבל 2.5 צריך שלפחות אגף אחד יהיה עשרוני, למשל `10.0 / 4`."
+
+- id: cs.basics.operators.049
+  type: truefalse
+  difficulty: 2
+  prompt: "הביטוי `7 % 10` שווה 7."
+  answer: true
+  explanation: "10 נכנס ב-7 אפס פעמים, ולכן כל ה-7 נשאר כשארית. כשהמחולק קטן מהמחלק, השארית היא המחולק עצמו."
+
+- id: cs.basics.operators.050
+  type: order
+  difficulty: 1
+  tags: [algorithm, digits]
+  prompt: סדרו את השורות כך שהתוכנית תדפיס את סכום הספרות של 958.
+  code: |
+    int num = 958;
+    int ones = num % 10;
+    int tens = num / 10 % 10;
+    int hundreds = num / 100;
+    int sum = ones + tens + hundreds;
+    Console.WriteLine(sum);
+  output: "22"
+  anyOrder: [[2, 3, 4]]
+  explanation: "כל ספרה מחושבת ישירות מ-`num`, שלא משתנה, ולכן סדר שלוש השורות האלה חופשי. הסכום חייב לבוא אחרי שלושתן, וההדפסה בסוף."
+
+- id: cs.basics.operators.051
+  type: order
+  difficulty: 2
+  tags: [algorithm]
+  prompt: "סדרו את השורות כך שהתוכנית תפרוט 87 ש״ח למטבעות של 10, של 5 ושל 1, עם כמה שפחות מטבעות."
+  code: |
+    int amount = 87;
+    int tens = amount / 10;
+    amount = amount % 10;
+    int fives = amount / 5;
+    amount = amount % 5;
+    Console.WriteLine(tens + " " + fives + " " + amount);
+  output: "8 1 2"
+  explanation: "מתחילים מהמטבע הגדול: `amount / 10` הוא מספר מטבעות ה-10, ו-`amount % 10` הוא מה שנשאר לפרוט. רק אחרי שהסכום עודכן לשארית סופרים מטבעות של 5, ומה שנשאר בסוף הוא מטבעות של 1."

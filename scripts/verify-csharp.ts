@@ -66,6 +66,10 @@ public static class __Runner {
     var stopOnTimeout = Environment.GetEnvironmentVariable("VERIFY_STOP_ON_TIMEOUT") == "1";
     var results = new Dictionary<string, string>();
     var realOut = Console.Out;
+    // keyboard input of output questions: namespace -> text read by Console.ReadLine()
+    var inputs = File.Exists("inputs.json")
+      ? JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText("inputs.json"))!
+      : new Dictionary<string, string>();
     var progress = Environment.GetEnvironmentVariable("VERIFY_PROGRESS") == "1";
     foreach (var ns in ids) {
       // progress mode: a crash (stack overflow) kills the process, so record where we are
@@ -81,6 +85,7 @@ public static class __Runner {
       }
       var sw = new StringWriter();
       Console.SetOut(sw);
+      Console.SetIn(new StringReader(inputs.TryGetValue(ns, out var input) ? input : ""));
       try {
         var args0 = main.GetParameters().Length == 1 ? new object[] { new string[0] } : null;
         var task = System.Threading.Tasks.Task.Run(() => {
@@ -163,6 +168,9 @@ function main() {
   // 2) Run output snippets.
   const toRun = [...nsOf.entries()].filter(([, s]) => s.mode === 'run').map(([ns]) => ns);
   if (toRun.length) {
+    const inputs: Record<string, string> = {};
+    for (const ns of toRun) if (nsOf.get(ns)!.input !== undefined) inputs[ns] = nsOf.get(ns)!.input!.replace(/\n?$/, '\n');
+    fs.writeFileSync(path.join(proj, 'inputs.json'), JSON.stringify(inputs));
     const dll = path.join(proj, 'bin', 'Release', 'net8.0', 'Verify.dll');
     const r = spawnSync('dotnet', [dll, ...toRun], { cwd: proj, encoding: 'utf8', maxBuffer: 1 << 28 });
     if (r.status !== 0) {

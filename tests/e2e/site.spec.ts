@@ -61,6 +61,33 @@ test('topic practice: answer, get feedback, finish, see results and progress', a
   await expect(page.locator('[data-topic="python/basics/variables"]')).not.toHaveText('לא התחלתם');
 });
 
+test('class page: current topic first, review set uses only learned topics', async ({ page }) => {
+  await page.goto('/class/');
+  await page.locator('a.class-link').first().click();
+  await expect(page).toHaveURL(/\/class\/yod\/$/);
+  await expect(page.locator('.current h2')).toContainText('לולאות');
+  // later topics of the language are not on the page
+  await expect(page.getByText('מחלקות ואובייקטים')).toHaveCount(0);
+  const review = page.getByRole('link', { name: /סט חזרה/ });
+  const topics = new URL((await review.getAttribute('href'))!, page.url()).searchParams.get('topics');
+  expect(topics).toContain('control-flow/loops');
+  expect(topics).not.toContain('oop/');
+  await review.click();
+  await expect(page.locator('.qcard')).toBeVisible();
+  await expect(page.locator('h1, .exam-title').first()).toContainText('Topic Review');
+});
+
+test('a question with keyboard input shows the input values', async ({ page }) => {
+  await page.goto('/exam/?lang=csharp&mode=topic&chapter=control-flow&topic=loops&count=50&feedback=end');
+  const card = page.locator('.qcard');
+  for (let i = 0; i < 50; i++) {
+    await expect(card).toBeVisible();
+    if (await card.locator('.qinput').count()) break;
+    await page.getByRole('button', { name: /הבאה/ }).click();
+  }
+  await expect(card.locator('.qinput .vals')).toBeVisible();
+});
+
 test('order question: move lines, check, see the correct order', async ({ page }) => {
   await page.goto('/exam/?lang=python&mode=topic&chapter=control-flow&topic=for-loops&count=17');
   const palette = page.locator('.palette button');
@@ -108,7 +135,7 @@ test('sample question on a topic page gives feedback', async ({ page }) => {
 });
 
 test('pages have no horizontal scroll on phones', async ({ page }) => {
-  for (const url of ['/', '/python/', '/csharp/', '/python/basics/variables/', '/about/', '/glossary/']) {
+  for (const url of ['/', '/python/', '/csharp/', '/python/basics/variables/', '/about/', '/glossary/', '/class/', '/class/yod/']) {
     await page.goto(url);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, url).toBeLessThanOrEqual(1);

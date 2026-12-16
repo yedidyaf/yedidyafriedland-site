@@ -68,6 +68,15 @@ export default function QuestionCard({ q, answer, onAnswer, order, mode, number,
 
       {q.codeHtml && q.type !== 'bug' && q.type !== 'order' && <CodeBlock lines={q.codeHtml} numbers={q.codeHtml.length > 4} />}
 
+      {q.type === 'output' && q.input && (
+        <div class="qinput">
+          <p>
+            <strong>הקלט</strong> <span class="muted">(מה שהמשתמש מקליד, שורה אחרי שורה):</span>
+          </p>
+          <pre class="vals" dir="ltr">{q.input.replace(/\n+$/, '')}</pre>
+        </div>
+      )}
+
       <div class="qbody">{renderBody(q, answer, onAnswer, order, locked)}</div>
 
       {locked && <Feedback q={q} answer={answer} correct={correct} />}

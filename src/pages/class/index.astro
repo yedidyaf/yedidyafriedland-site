@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getClasses } from '../../lib/content';
+import { href } from '../../lib/url';
+import { bilingual, bidi } from '../../lib/text';
+const classes = getClasses();
+---
+<Base title="כיתות - Classes" description="תרגול לפי הכיתה: כל כיתה רואה רק את הנושאים שכבר נלמדו בשיעורים, והנושא הנוכחי ראשון.">
+  <div class="container ruled">
+    <nav class="breadcrumbs" aria-label="פירורי לחם"><a href={href('/')}>בית</a> / <span>כיתות</span></nav>
+    <h1>כיתות - Classes</h1>
+    <p class="lead muted">בחרו את הכיתה שלכם. בעמוד הכיתה מופיעים רק הנושאים שכבר למדנו, והנושא שאנחנו לומדים עכשיו מופיע ראשון.</p>
+    <ul class="class-list">
+      {classes.map((c) => {
+        const cur = c.topics.at(-1)!;
+        return (
+          <li>
+            <a class="class-link" href={href(`/class/${c.id}/`)}>
+              <h2>{bilingual(c.title_he, c.title_en)}</h2>
+              <span class="muted">{bidi(c.langTitle_en)} · עכשיו לומדים: {bilingual(cur.title_he, cur.title_en)}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</Base>
+<style>
+  .class-list { list-style: none; padding: 0; margin: var(--ln) 0 0; }
+  .class-list li { box-shadow: inset 0 -1px 0 var(--border); }
+  .class-list li:first-child { box-shadow: inset 0 2px 0 var(--text), inset 0 -1px 0 var(--border); }
+  .class-link { display: block; padding: 8px 0 var(--ln); color: var(--text); text-decoration: none; }
+  .class-link h2 { margin: 0; line-height: var(--ln); }
+  @media (hover: hover) { .class-link:hover h2 { color: var(--pen); } }
+</style>
