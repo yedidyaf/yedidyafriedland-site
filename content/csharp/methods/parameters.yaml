@@ -350,3 +350,270 @@
     }
   output: "12"
   explanation: "מערך הוא טיפוס הפניה (Reference Type): המתודה מקבלת הפניה לאותו מערך, ולכן השינוי שלה נראה גם אחרי הקריאה. הסכום מודפס אחרי הקריאה ל-`DoubleAll`: לפניה הוא היה 6."
+
+- id: cs.methods.parameters.028
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    int a = 3, b = 7;
+    Swap(a, b);
+    Console.WriteLine(a + " " + b);
+
+    static void Swap(int x, int y)
+    {
+        int temp = x;
+        x = y;
+        y = temp;
+    }
+  options: ["3 7", "7 3", "7 7", "3 3"]
+  answer: 0
+  explanation: "`x` ו-`y` מקבלים עותקים של הערכים של `a` ו-`b`. ההחלפה מתבצעת בין העותקים, בתוך הפונקציה, ו-`a` ו-`b` לא משתנים. כדי שפונקציה תשפיע על `Main`, היא מחזירה ערך עם `return`."
+  optionExplanations:
+    "1": "ההחלפה עובדת על `x` ו-`y`, שהם עותקים. המשתנים ב-`Main` נשארים כמו שהיו."
+    "2": "גם בתוך הפונקציה ההחלפה נכונה, בזכות `temp`. ובכל מקרה `a` ו-`b` לא משתנים."
+
+- id: cs.methods.parameters.029
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int a = 4;
+    Console.WriteLine(AddOne(Square(a)));
+    Console.WriteLine(Square(AddOne(a)));
+
+    static int Square(int x)
+    {
+        return x * x;
+    }
+
+    static int AddOne(int x)
+    {
+        return x + 1;
+    }
+  options: ["17\n25", "25\n17", "17\n17", "16\n25"]
+  answer: 0
+  explanation: "בקריאה מקוננת הפונקציה הפנימית מחושבת קודם, והערך שהיא מחזירה הוא הארגומנט של החיצונית. בשורה הראשונה `Square(4)` הוא 16 ואז `AddOne(16)` הוא 17. בשורה השנייה `AddOne(4)` הוא 5 ואז `Square(5)` הוא 25."
+  optionExplanations:
+    "1": "הפנימית מחושבת קודם, לא החיצונית. בשורה הראשונה הפנימית היא `Square`."
+    "2": "בשורה השנייה הסדר הפוך: קודם מוסיפים 1 (5), ואז מעלים בריבוע."
+    "3": "`AddOne` מוסיפה 1 לתוצאה של `Square`, ולכן 17 ולא 16."
+
+- id: cs.methods.parameters.030
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(Power(2, 3));
+    Console.WriteLine(Power(3, 2));
+
+    static int Power(int b, int e)
+    {
+        int result = 1;
+        for (int i = 0; i < e; i++)
+        {
+            result *= b;
+        }
+        return result;
+    }
+  options: ["8\n9", "9\n8", "6\n6", "8\n8"]
+  answer: 0
+  explanation: "הארגומנטים מתאימים לפרמטרים לפי המקום: הראשון נכנס ל-`b` (הבסיס) והשני ל-`e` (המעריך). `Power(2, 3)` הוא 2·2·2 = 8, ו-`Power(3, 2)` הוא 3·3 = 9. החלפת הסדר בקריאה משנה את התוצאה."
+  optionExplanations:
+    "1": "הארגומנט הראשון הוא הבסיס. `Power(2, 3)` הוא 2 בחזקת 3."
+    "2": "הלולאה כופלת ב-`b` שוב ושוב, היא לא מחשבת `b * e`."
+    "3": "`Power(3, 2)` הוא 3 בחזקת 2, כלומר 9."
+
+- id: cs.methods.parameters.031
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int b = 10, a = 3;
+    Console.WriteLine(Minus(b, a));
+
+    static int Minus(int a, int b)
+    {
+        return a - b;
+    }
+  options: ["7", "-7", "13", "3"]
+  answer: 0
+  explanation: "ארגומנטים עוברים לפי המקום ולא לפי השם. הערך של `b` (10) הוא הראשון, ולכן הוא נכנס לפרמטר `a` של הפונקציה, ו-3 נכנס ל-`b`. בתוך הפונקציה מחושב 10 - 3."
+  optionExplanations:
+    "1": "השמות `a` ו-`b` ב-`Main` לא קשורים לשמות הפרמטרים. מה שקובע הוא המקום בקריאה."
+    "2": "הפונקציה מחסרת, היא לא מחברת."
+
+- id: cs.methods.parameters.032
+  type: bug
+  difficulty: 2
+  prompt: "`Max3` אמורה להחזיר את הגדול מבין שלושה מספרים בעזרת `Max2` בלבד, ולכן הקוד אמור להדפיס 9. הוא מדפיס 4. איזו שורה צריך לתקן?"
+  code: |
+    Console.WriteLine(Max3(4, 2, 9));
+
+    static int Max2(int a, int b)
+    {
+        if (a > b)
+        {
+            return a;
+        }
+        return b;
+    }
+
+    static int Max3(int a, int b, int c)
+    {
+        return Max2(a, Max2(b, b));
+    }
+  answer: 14
+  explanation: "`Max2(b, b)` משווה את `b` לעצמו, ו-`c` לא נבדק בכלל. הגדול מבין שלושה הוא הגדול מבין `a` לבין הגדול של `b` ו-`c`: `Max2(a, Max2(b, c))`."
+  fixed: |
+    Console.WriteLine(Max3(4, 2, 9));
+
+    static int Max2(int a, int b)
+    {
+        if (a > b)
+        {
+            return a;
+        }
+        return b;
+    }
+
+    static int Max3(int a, int b, int c)
+    {
+        return Max2(a, Max2(b, c));
+    }
+
+- id: cs.methods.parameters.033
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(SameEnds(3583) + " " + SameEnds(3580));
+
+    static int LastDigit(int n)
+    {
+        return n % 10;
+    }
+
+    static int FirstDigit(int n)
+    {
+        while (n >= 10)
+        {
+            n = n / 10;
+        }
+        return n;
+    }
+
+    static bool SameEnds(int n)
+    {
+        return FirstDigit(n) == LastDigit(n);
+    }
+  options: ["True False", "True True", "False False", "true false"]
+  answer: 0
+  explanation: "`FirstDigit` מקטינה את `n` שלה, אבל זה עותק, ולכן `LastDigit` מקבלת את המספר המקורי. ב-3583 הספרה הראשונה והאחרונה הן 3, וב-3580 הן 3 ו-0. ערך `bool` מודפס באות גדולה."
+  optionExplanations:
+    "1": "ב-3580 הספרה האחרונה היא 0, לא 3."
+    "2": "השינוי של `n` בתוך `FirstDigit` לא משפיע על `n` של `SameEnds`, ולכן `LastDigit(3583)` היא 3."
+    "3": "C# מדפיסה `True` ו-`False` באות גדולה."
+
+- id: cs.methods.parameters.034
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(Mystery(3));
+
+    static int Mystery(int n)
+    {
+        int total = 0;
+        for (int i = 1; i <= n; i++)
+        {
+            for (int j = i; j <= n; j++)
+            {
+                if ((i + j) % 2 == 0)
+                {
+                    total += i;
+                }
+            }
+        }
+        return total;
+    }
+  options: ["7", "10", "9", "4"]
+  answer: 0
+  explanation: "הלולאה הפנימית מתחילה מ-`i`, ולכן הזוגות הם (1,1), (1,2), (1,3), (2,2), (2,3), (3,3). הסכום זוגי ב-(1,1), (1,3), (2,2), (3,3), ולכל אחד מהם מוסיפים את `i`: 1 + 1 + 2 + 3 = 7. בטבלת מעקב כדאי לרשום עמודות ל-`i`, `j`, `i + j`, התנאי ו-`total`."
+  optionExplanations:
+    "1": "10 מתקבל כש-`j` מתחיל מ-1. כאן הוא מתחיל מ-`i`."
+    "2": "9 מתקבל כשמוסיפים את `j`. בקוד מוסיפים את `i`."
+    "3": "4 הוא מספר הפעמים שהתנאי התקיים. בכל פעם מוסיפים את `i`, לא 1."
+
+- id: cs.methods.parameters.035
+  type: single
+  difficulty: 2
+  prompt: "נתונה הפונקציה `static bool IsInRange(int num, int low, int high)`, שמחזירה `true` אם `num` בין `low` ל-`high`. איזו קריאה בודקת אם `grade` הוא ציון בין 0 ל-100?"
+  options:
+    - "`IsInRange(grade, 0, 100)`"
+    - "`IsInRange(0, 100, grade)`"
+    - "`IsInRange(int grade, 0, 100)`"
+    - "`IsInRange(grade, 100, 0)`"
+  answer: 0
+  explanation: "ארגומנטים עוברים לפי הסדר של הפרמטרים בחתימה: קודם המספר שבודקים, אחר כך הגבול התחתון ואחר כך העליון. בקריאה לא כותבים טיפוסים."
+  optionExplanations:
+    "1": "הסדר לא תואם את החתימה: 0 ייכנס ל-`num` ו-`grade` ל-`high`."
+    "2": "בקריאה לא כותבים את הטיפוס. זו שגיאת קומפילציה."
+    "3": "הגבולות הפוכים: `low` יהיה 100 ו-`high` יהיה 0, ואף מספר לא יעבור את הבדיקה."
+
+- id: cs.methods.parameters.036
+  type: truefalse
+  difficulty: 1
+  prompt: "בקריאה לפונקציה, שמות המשתנים שמעבירים חייבים להיות זהים לשמות הפרמטרים בחתימה."
+  answer: false
+  explanation: "ארגומנטים עוברים לפי המקום, לא לפי השם. אפשר לקרוא ל-`Max2(x, y)` גם אם בחתימה הפרמטרים נקראים `a` ו-`b`, ואפשר גם להעביר ערכים ישירות, כמו `Max2(4, 9)`."
+
+- id: cs.methods.parameters.037
+  type: truefalse
+  difficulty: 1
+  prompt: "פונקציה יכולה לקבל כמה פרמטרים מטיפוסים שונים, למשל `static double CalcPrice(int balls, bool cone)`."
+  answer: true
+  explanation: "לכל פרמטר יש טיפוס משלו, והם מופרדים בפסיקים. בקריאה מעבירים ערך מתאים לכל אחד לפי הסדר, למשל `CalcPrice(3, true)`."
+
+- id: cs.methods.parameters.038
+  type: order
+  difficulty: 2
+  tags: [algorithm]
+  prompt: "סדרו את השורות כך שהפונקציה `SumRange` תחזיר את סכום כל המספרים מ-`from` עד `to`, כולל שניהם."
+  code: |
+    Console.WriteLine(SumRange(4, 7));
+    static int SumRange(int from, int to)
+    {
+        int sum = 0;
+        for (int i = from; i <= to; i++)
+        {
+            sum += i;
+        }
+        return sum;
+    }
+  output: "22"
+  anyOrder: [[1, [2, 10]]]
+  explanation: "הצובר `sum` מוגדר לפני הלולאה, כדי שלא יתאפס בכל סיבוב וכדי שיהיה קיים אחריה. הלולאה מתחילה מהפרמטר `from` ועוצרת אחרי `to` (בגלל `<=`). ה-`return` אחרי הלולאה: 4 + 5 + 6 + 7 = 22."
+
+- id: cs.methods.parameters.039
+  type: output
+  difficulty: 2
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int a = int.Parse(Console.ReadLine());
+    int b = int.Parse(Console.ReadLine());
+    Console.WriteLine(IsDivisible(a, b) + " " + IsDivisible(b, a));
+
+    static bool IsDivisible(int a, int b)
+    {
+        return a % b == 0;
+    }
+  input: |
+    12
+    4
+  options: ["True False", "True True", "False True", "False False"]
+  answer: 0
+  explanation: "`IsDivisible(12, 4)` בודקת אם 12 מתחלק ב-4 בלי שארית, וזה נכון. בקריאה השנייה הסדר הפוך: `IsDivisible(4, 12)` בודקת אם 4 מתחלק ב-12, ו-4 % 12 הוא 4, לא 0."
+  optionExplanations:
+    "1": "בקריאה השנייה הארגומנטים מתחלפים, ו-4 לא מתחלק ב-12."
+    "2": "הקריאה הראשונה היא `IsDivisible(a, b)` עם 12 ו-4, ו-12 מתחלק ב-4."

@@ -46,10 +46,26 @@ describe('concepts', () => {
     expect(questionConcepts(q('for (int i = 0; i < 3; i++)\n{\n    count++;\n}'))).toEqual([]);
     expect(questionConcepts(q('int b = a++ + 1;'))).toContain('increment-expression');
   });
+  it('allows indexed ++ as a statement', () => {
+    expect(questionConcepts(q('arr[i]++;\ncounts[v[i]]--;'))).not.toContain('increment-expression');
+    expect(questionConcepts(q('int x = arr[i++];'))).toContain('increment-expression');
+  });
+  it('finds string methods, arrays passed to methods, counting arrays and format strings', () => {
+    expect(questionConcepts(q('string s = "abc";\nConsole.WriteLine(s.Length);'))).toContain('string-methods');
+    expect(questionConcepts(q('int[] a = { 1 };\nConsole.WriteLine(a.Length);'))).not.toContain('string-methods');
+    expect(questionConcepts(q('static void Main(string[] args)\n{\n}'))).not.toContain('array-param');
+    expect(questionConcepts(q('static int Sum(int[] a)\n{\n    return 0;\n}'))).toContain('array-param');
+    expect(questionConcepts(q('counts[values[i]]++;'))).toContain('counting-array');
+    expect(questionConcepts(q('Console.WriteLine("{0} + {1}", 1, 2);'))).toContain('composite-format');
+    expect(questionConcepts(q('int x = 1;', { options: ['null', '1'] }))).not.toContain('null-value');
+  });
   it('a class hides questions that use what it excluded', () => {
     const yod = loadClasses(loadContent()).find((c) => c.id === 'yod')!;
     const loops = loadContent().find((l) => l.id === 'csharp')!.chapters.find((c) => c.id === 'control-flow')!.topics.find((t) => t.id === 'loops')!;
     expect(yod.topics.at(-1)!.questionCount).toBeLessThan(loops.questions.length);
+  });
+  it('each class page has enough questions in its current topic', () => {
+    for (const c of loadClasses(loadContent())) expect(c.topics.at(-1)!.questionCount, c.id).toBeGreaterThanOrEqual(40);
   });
 });
 

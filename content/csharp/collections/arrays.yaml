@@ -404,3 +404,752 @@
         Console.Write(a[k] + " ");
   output: "1 2 4 5"
   explanation: "מיון בועות משווה כל זוג שכנים ומחליף אותם אם הם בסדר הפוך. אחרי כל סיבוב של הלולאה החיצונית, האיבר הגדול ביותר שנשאר \"מבעבע\" לסוף, ולכן הלולאה הפנימית קצרה ב-`i` בכל פעם. ההחלפה דורשת משתנה עזר: שומרים את `a[j]` לפני שדורסים אותו."
+
+- id: cs.collections.arrays.026
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    int[] nums = { 6, 2, 9, 4 };
+    nums[1] = nums[0] + nums[3];
+    Console.WriteLine(nums[1]);
+    Console.WriteLine(nums.Length);
+  options: ["10\n4", "15\n4", "10\n3", "2\n4"]
+  answer: 0
+  explanation: "האינדקס הראשון הוא 0, ולכן `nums[0]` הוא 6 ו-`nums[3]` הוא 4. הסכום 10 נכתב לתוך התא `nums[1]` במקום 2. `Length` הוא מספר התאים, 4, והוא לא משתנה כשמשנים ערך בתוך תא."
+  optionExplanations:
+    "1": "`nums[3]` הוא האיבר הרביעי (4), לא השלישי (9). הספירה מתחילה מ-0."
+    "2": "`Length` סופר תאים (4). האינדקס האחרון הוא 3."
+    "3": "אפשר לשנות ערך של תא במערך. ההשמה החליפה את 2 ב-10."
+
+- id: cs.collections.arrays.027
+  type: output
+  difficulty: 1
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int[] arr = new int[4];
+    for (int i = 0; i < arr.Length; i++)
+    {
+        arr[i] = int.Parse(Console.ReadLine());
+    }
+    for (int i = arr.Length - 1; i >= 0; i--)
+    {
+        Console.Write(arr[i] + " ");
+    }
+  input: |
+    3
+    8
+    1
+    5
+  options: ["5 1 8 3", "3 8 1 5", "1 8 3", "5 1 8"]
+  answer: 0
+  explanation: "הלולאה הראשונה קולטת את המספרים לתאים 0 עד 3 לפי הסדר. הלולאה השנייה מתחילה מהאינדקס האחרון, `arr.Length - 1` שהוא 3, ויורדת עד 0 כולל, ולכן המספרים מודפסים מהסוף להתחלה."
+  optionExplanations:
+    "1": "זה סדר הקליטה. הלולאה השנייה רצה מהסוף להתחלה (`i--`)."
+    "2": "הלולאה מתחילה מ-`arr.Length - 1`, כלומר מהתא האחרון, ולא מדלגת עליו."
+    "3": "התנאי `i >= 0` כולל גם את תא 0, ולכן גם 3 מודפס."
+
+- id: cs.collections.arrays.028
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int[] arr = { 4, 6, 1, 8, 3, 2, 7 };
+    for (int i = 0; i < arr.Length; i += 2)
+    {
+        Console.Write(arr[i] + " ");
+    }
+  options: ["4 1 3 7", "6 8 2", "4 6 8 2", "4 1 3"]
+  answer: 0
+  explanation: "הלולאה מתקדמת בקפיצות של 2: `i` מקבל 0, 2, 4 ו-6. אלה המקומות הזוגיים במערך, והערכים בהם הם 4, 1, 3 ו-7. מקום זוגי הוא אינדקס זוגי, בלי קשר לערך שבתוך התא."
+  optionExplanations:
+    "1": "אלה הערכים במקומות האי-זוגיים (1, 3, 5). `i` מתחיל מ-0."
+    "2": "אלה הערכים הזוגיים. הלולאה בודקת מקומות ולא ערכים."
+    "3": "גם 6 הוא אינדקס חוקי (המערך באורך 7), ולכן 7 מודפס."
+
+- id: cs.collections.arrays.029
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int[] arr = { 5, 12, 8, 21, 9 };
+    int sum = 0;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        if (i % 2 == 1)
+        {
+            sum += arr[i];
+        }
+    }
+    Console.WriteLine(sum);
+  options: ["33", "22", "20", "55"]
+  answer: 0
+  explanation: "התנאי בודק את האינדקס `i` ולא את הערך. האינדקסים האי-זוגיים הם 1 ו-3, והערכים שם הם 12 ו-21, ולכן הסכום 33."
+  optionExplanations:
+    "1": "22 הוא סכום המקומות הזוגיים (0, 2, 4). `i % 2 == 1` בוחר את האי-זוגיים."
+    "2": "20 הוא סכום הערכים הזוגיים (12 ו-8). התנאי על `i`, לא על `arr[i]`."
+    "3": "55 הוא סכום כל המערך, אבל רק חלק מהתאים עוברים את התנאי."
+
+- id: cs.collections.arrays.030
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int[] grades = { 80, 95, 70, 90 };
+    int sum = 0;
+    for (int i = 0; i < grades.Length; i++)
+    {
+        sum += grades[i];
+    }
+    double avg = (double)sum / grades.Length;
+    Console.WriteLine(avg);
+  options: ["83.75", "83", "335", "84"]
+  answer: 0
+  explanation: "הסכום הוא 335. ההמרה `(double)` לפני החילוק הופכת אותו לחילוק ממשי, ולכן הממוצע 83.75. בלי ההמרה היה מתבצע חילוק שלם של `int` ב-`int`, והתוצאה הייתה 83."
+  optionExplanations:
+    "1": "83 הוא תוצאה של חילוק שלם. כאן `sum` מומר ל-`double` לפני החילוק."
+    "2": "335 הוא הסכום. הממוצע הוא הסכום חלקי מספר האיברים."
+    "3": "חילוק שלם לא מעגל למעלה, ופה החילוק בכלל ממשי. 83.75 מודפס כמו שהוא."
+
+- id: cs.collections.arrays.031
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int[] t = { 24, 30, 27, 33, 21 };
+    int sum = 0;
+    for (int i = 0; i < t.Length; i++)
+    {
+        sum += t[i];
+    }
+    double avg = (double)sum / t.Length;
+    int count = 0;
+    for (int i = 0; i < t.Length; i++)
+    {
+        if (t[i] > avg)
+        {
+            count++;
+        }
+    }
+    Console.WriteLine(count);
+  options: ["2", "3", "1", "5"]
+  answer: 0
+  explanation: "הסכום 135 והממוצע 27. רק 30 ו-33 גדולים מ-27. הערך 27 שווה לממוצע ולא גדול ממנו, ולכן הוא לא נספר. בשביל זה צריך מערך: קודם מחשבים ממוצע, ואז עוברים שוב על אותם נתונים."
+  optionExplanations:
+    "1": "27 שווה לממוצע. התנאי `>` לא סופר ערך ששווה לממוצע."
+    "3": "ה-`if` סופר רק ערכים שגדולים מהממוצע, לא את כל המערך."
+
+- id: cs.collections.arrays.032
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    int[] a = { 3, 11, 6, 11, 2 };
+    int max = a[0];
+    int index = 0;
+    for (int i = 1; i < a.Length; i++)
+    {
+        if (a[i] >= max)
+        {
+            max = a[i];
+            index = i;
+        }
+    }
+    Console.WriteLine(max + " " + (index + 1));
+  options: ["11 4", "11 2", "11 3", "11 1"]
+  answer: 0
+  explanation: "בגלל `>=` גם ערך ששווה למקסימום מעדכן את `index`, ולכן נשמר האינדקס של ההופעה האחרונה של 11, שהוא 3. ההדפסה מוסיפה 1 כדי להציג מספר יום שמתחיל מ-1, ולכן מודפס 4. כדי לקבל את ההופעה הראשונה כותבים `>`."
+  optionExplanations:
+    "1": "זה היה נכון עם `>`. עם `>=` ההופעה השנייה של 11 מחליפה את הראשונה."
+    "2": "3 הוא האינדקס. ההדפסה מוסיפה לו 1."
+    "3": "1 הוא האינדקס של ההופעה הראשונה, וגם הוא היה מודפס כ-2 אחרי ההוספה."
+
+- id: cs.collections.arrays.033
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    int[] arr = { 4, 9, 2, 7, 0 };
+    for (int i = arr.Length - 1; i > 1; i--)
+    {
+        arr[i] = arr[i - 1];
+    }
+    arr[1] = 5;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        Console.Write(arr[i] + " ");
+    }
+  options: ["4 5 9 2 7", "4 5 2 7 0", "5 4 9 2 7", "4 9 9 9 9"]
+  answer: 0
+  explanation: "זו הוספה במקום 1. הלולאה מזיזה ימינה מהסוף ועד המקום: תא 4 מקבל 7, תא 3 מקבל 2, תא 2 מקבל 9. אחר כך כותבים 5 בתא 1. גודל המערך קבוע, ולכן האיבר האחרון (0) נדחק החוצה."
+  optionExplanations:
+    "1": "5 לא דורס את 9. לפני הכתיבה כל האיברים מתא 1 והלאה זזו מקום אחד ימינה."
+    "2": "`arr[1] = 5` כותב בתא 1, כלומר במקום השני. תא 0 נשאר 4."
+    "3": "כך היה קורה בהזזה מההתחלה לסוף. כאן ההזזה מהסוף להתחלה, ולכן כל ערך מועתק לפני שנדרס."
+
+- id: cs.collections.arrays.034
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    int[] arr = { 1, 2, 3, 4, 5 };
+    for (int i = 1; i < arr.Length; i++)
+    {
+        arr[i] = arr[i - 1];
+    }
+    for (int i = 0; i < arr.Length; i++)
+    {
+        Console.Write(arr[i] + " ");
+    }
+  options: ["1 1 1 1 1", "1 1 2 3 4", "1 2 3 4 5", "2 3 4 5 5"]
+  answer: 0
+  explanation: "ההזזה ימינה נעשית כאן מההתחלה לסוף, ולכן כל תא דורס את הבא לפני שהערך שלו הועתק: תא 1 מקבל 1, ואז תא 2 מקבל את ה-1 החדש, וכך הלאה. כדי להזיז ימינה בלי לאבד ערכים, הלולאה רצה מהסוף להתחלה."
+  optionExplanations:
+    "1": "זו התוצאה שהקוד ניסה להשיג. היא דורשת לולאה מהסוף להתחלה."
+    "2": "הלולאה משנה את המערך, כל תא מתא 1 והלאה מקבל ערך חדש."
+    "3": "זו הזזה שמאלה (`arr[i] = arr[i + 1]`). כאן כל תא מקבל את הערך שמשמאלו."
+
+- id: cs.collections.arrays.035
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int[] arr = { 6, 3, 8, 1, 4 };
+    for (int i = 1; i < arr.Length - 1; i++)
+    {
+        arr[i] = arr[i + 1];
+    }
+    arr[arr.Length - 1] = 0;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        Console.Write(arr[i] + " ");
+    }
+  options: ["6 8 1 4 0", "3 8 1 4 0", "6 3 1 4 0", "6 8 1 4"]
+  answer: 0
+  explanation: "זו מחיקה של האיבר במקום 1 (הערך 3). מזיזים שמאלה מהמקום ועד הסוף: כל תא מקבל את הערך שמימינו. התא האחרון מתאפס, כי גודל המערך קבוע ולא אפשר להקטין אותו."
+  optionExplanations:
+    "1": "הלולאה מתחילה מ-`i = 1`, ולכן נמחק האיבר שבמקום 1 ולא זה שבמקום 0."
+    "2": "המחיקה היא במקום 1 (הערך 3), לא במקום 2 (הערך 8)."
+    "3": "המערך נשאר באורך 5. במקום האיבר שנמחק, התא האחרון מקבל 0."
+
+- id: cs.collections.arrays.036
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int[] arr = { 4, 7, 2, 7, 9, 7 };
+    int x = 7;
+    int count = 0;
+    int first = -1;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        if (arr[i] == x)
+        {
+            count++;
+            if (first == -1)
+            {
+                first = i;
+            }
+        }
+    }
+    Console.WriteLine(count + " " + first);
+  options: ["3 1", "3 5", "3 2", "1 1"]
+  answer: 0
+  explanation: "7 מופיע 3 פעמים, באינדקסים 1, 3 ו-5. `first` מתחיל ב-1- ומשתנה רק כשהוא עדיין 1-, כלומר רק בהופעה הראשונה. לכן נשמר 1. אם `x` לא היה מופיע בכלל, היה מודפס 1-."
+  optionExplanations:
+    "1": "התנאי `first == -1` מונע את העדכון אחרי ההופעה הראשונה, ולכן 5 לא נשמר."
+    "2": "האינדקסים מתחילים מ-0. 7 הראשון נמצא באינדקס 1."
+    "3": "`count++` רץ בכל הופעה של 7, לא רק בראשונה."
+
+- id: cs.collections.arrays.037
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    int[] arr = { 12, 5, 8 };
+    int x = 6;
+    int pos = -1;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        if (arr[i] == x)
+        {
+            pos = i;
+        }
+    }
+    Console.WriteLine(pos);
+  options: ["-1", "0", "3", "2"]
+  answer: 0
+  explanation: "6 לא נמצא במערך, ולכן התנאי אף פעם לא מתקיים ו-`pos` נשאר עם הערך ההתחלתי 1-. מתחילים מ-1- כי זה לא אינדקס חוקי, וכך אפשר לדעת שהחיפוש לא מצא."
+  optionExplanations:
+    "1": "0 הוא אינדקס חוקי, של 12. אם `pos` היה מתחיל ב-0, לא היה אפשר להבדיל בין \"לא נמצא\" ל\"נמצא בתא 0\"."
+    "2": "`pos` משתנה רק כשנמצאת התאמה. הוא לא מקבל את אורך המערך."
+    "3": "`pos` משתנה רק כשנמצאת התאמה, ולא נשאר עם ה-`i` האחרון."
+
+- id: cs.collections.arrays.038
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int[] a = { 1, 2, 3, 4 };
+    for (int i = 1; i < a.Length; i++)
+    {
+        a[i] = a[i] + a[i - 1];
+    }
+    Console.WriteLine(a[3]);
+  options: ["10", "7", "4", "9"]
+  answer: 0
+  explanation: "כל תא מקבל את הערך שלו ועוד הערך החדש של התא שלפניו, שכבר עודכן: `a[1]` הוא 3, `a[2]` הוא 6, ו-`a[3]` הוא 4 + 6 = 10. בסוף כל תא מחזיק את סכום כל האיברים עד אליו."
+  optionExplanations:
+    "1": "7 הוא 4 + 3, כאילו `a[2]` עוד לא השתנה. אבל הוא עודכן בסיבוב הקודם ל-6."
+    "2": "הלולאה רצה גם על `i = 3` ומשנה את `a[3]`."
+    "3": "חשבו שוב: 1, 3, 6, 10."
+
+- id: cs.collections.arrays.039
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    int[] arr = new int[5];
+    arr[2] = 8;
+    arr[4] = arr[2] + 1;
+    int sum = 0;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        sum += arr[i];
+    }
+    Console.WriteLine(sum);
+  options: ["17", "9", "8", "שגיאת קומפילציה"]
+  answer: 0
+  explanation: "`new int[5]` יוצר 5 תאים, וכולם מתחילים ב-0. רק תא 2 (8) ותא 4 (9) שונו, ולכן הסכום 17. מותר לקרוא תא שלא קיבל ערך, כי הוא כבר 0."
+  optionExplanations:
+    "1": "גם `arr[2]` נשאר 8 אחרי שהעתקנו ממנו. ההשמה ל-`arr[4]` לא מוחקת אותו."
+    "2": "גם `arr[4]` קיבל ערך, 9, והוא נכנס לסכום."
+    "3": "תאי מערך מתחילים ב-0 אוטומטית, ולכן מותר לקרוא אותם."
+
+- id: cs.collections.arrays.040
+  type: output
+  difficulty: 3
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int[] g = new int[5];
+    int sum = 0;
+    for (int i = 0; i < g.Length; i++)
+    {
+        g[i] = int.Parse(Console.ReadLine());
+        sum += g[i];
+    }
+    double avg = (double)sum / g.Length;
+    int count = 0;
+    for (int i = 0; i < g.Length; i++)
+    {
+        if (g[i] > avg)
+        {
+            count++;
+        }
+    }
+    Console.WriteLine(avg + " " + count);
+  input: |
+    70
+    85
+    90
+    60
+    99
+  options: ["80.8 3", "80 3", "404 3", "80.8 5"]
+  answer: 0
+  explanation: "הסכום 404, ובגלל `(double)` הממוצע הוא 80.8 ולא 80. רק 85, 90 ו-99 גדולים מ-80.8. את הממוצע אפשר לחשב תוך כדי קליטה, אבל את הספירה צריך לעשות במעבר שני, אחרי שהממוצע ידוע."
+  optionExplanations:
+    "1": "80 הוא תוצאה של חילוק שלם. `(double)sum` שומר על החלק העשרוני."
+    "2": "404 הוא הסכום. מודפס `avg`, הסכום חלקי 5."
+    "3": "ה-`if` סופר רק ציונים מעל הממוצע. 70 ו-60 נמוכים ממנו."
+
+- id: cs.collections.arrays.041
+  type: bug
+  difficulty: 1
+  prompt: "התוכנית אמורה לקלוט 4 מספרים למערך ולהדפיס את הסכום שלהם, אבל מודפס רק המספר האחרון שנקלט. איזו שורה צריך לתקן?"
+  code: |
+    int[] arr = new int[4];
+    for (int i = 0; i < arr.Length; i++)
+    {
+        Console.WriteLine("Enter a number:");
+        arr = new int[4];
+        arr[i] = int.Parse(Console.ReadLine());
+    }
+    int sum = 0;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        sum += arr[i];
+    }
+    Console.WriteLine(sum);
+  answer: 5
+  explanation: "`new` יוצר מערך חדש שכל התאים בו 0. כשהוא בתוך הלולאה, בכל סיבוב נמחקים המספרים שכבר נקלטו, ובסוף נשאר רק האחרון. את `new` כותבים פעם אחת, לפני הלולאה, ולכן מוחקים את שורה 5."
+  fixed: |
+    int[] arr = new int[4];
+    for (int i = 0; i < arr.Length; i++)
+    {
+        Console.WriteLine("Enter a number:");
+        arr[i] = int.Parse(Console.ReadLine());
+    }
+    int sum = 0;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        sum += arr[i];
+    }
+    Console.WriteLine(sum);
+
+- id: cs.collections.arrays.042
+  type: bug
+  difficulty: 1
+  prompt: "הקוד אמור להדפיס כמה מספרים זוגיים יש במערך, כלומר 2. הוא מדפיס 1. איזו שורה צריך לתקן?"
+  code: |
+    int[] nums = { 14, 3, 8, 5 };
+    int count = 0;
+    for (int i = 1; i < nums.Length; i++)
+    {
+        if (nums[i] % 2 == 0)
+        {
+            count++;
+        }
+    }
+    Console.WriteLine(count);
+  answer: 3
+  explanation: "האינדקס הראשון במערך הוא 0. הלולאה מתחילה מ-1 ולכן מדלגת על 14, שהוא זוגי. מתחילים מ-`i = 0`."
+  fixed: |
+    int[] nums = { 14, 3, 8, 5 };
+    int count = 0;
+    for (int i = 0; i < nums.Length; i++)
+    {
+        if (nums[i] % 2 == 0)
+        {
+            count++;
+        }
+    }
+    Console.WriteLine(count);
+
+- id: cs.collections.arrays.043
+  type: bug
+  difficulty: 2
+  prompt: "הקוד אמור להדפיס את הממוצע המדויק של הציונים, 82.5. הוא מדפיס 82. איזו שורה צריך לתקן?"
+  code: |
+    int[] grades = { 90, 75, 80, 85 };
+    int sum = 0;
+    for (int i = 0; i < grades.Length; i++)
+    {
+        sum += grades[i];
+    }
+    double avg = sum / grades.Length;
+    Console.WriteLine(avg);
+  answer: 7
+  explanation: "`sum` ו-`grades.Length` שניהם `int`, ולכן החילוק שלם ומחזיר 82 עוד לפני שהתוצאה נשמרת ב-`double`. צריך להמיר לפני החילוק: `(double)sum / grades.Length`."
+  fixed: |
+    int[] grades = { 90, 75, 80, 85 };
+    int sum = 0;
+    for (int i = 0; i < grades.Length; i++)
+    {
+        sum += grades[i];
+    }
+    double avg = (double)sum / grades.Length;
+    Console.WriteLine(avg);
+
+- id: cs.collections.arrays.044
+  type: bug
+  difficulty: 2
+  prompt: "הקוד אמור להדפיס את הטמפרטורה הגבוהה ביותר, 1-. הוא מדפיס 0. איזו שורה צריך לתקן?"
+  code: |
+    int[] temps = { -3, -8, -1, -5 };
+    int max = 0;
+    for (int i = 0; i < temps.Length; i++)
+    {
+        if (temps[i] > max)
+        {
+            max = temps[i];
+        }
+    }
+    Console.WriteLine(max);
+  answer: 2
+  explanation: "כל הטמפרטורות שליליות, ולכן אף אחת לא גדולה מ-0, ו-`max` נשאר 0, ערך שבכלל לא במערך. מקסימום מאתחלים לאיבר הראשון: `int max = temps[0];`."
+  fixed: |
+    int[] temps = { -3, -8, -1, -5 };
+    int max = temps[0];
+    for (int i = 0; i < temps.Length; i++)
+    {
+        if (temps[i] > max)
+        {
+            max = temps[i];
+        }
+    }
+    Console.WriteLine(max);
+
+- id: cs.collections.arrays.045
+  type: bug
+  difficulty: 2
+  prompt: "הקוד אמור להדפיס את איברי המערך מהסוף להתחלה. הוא נעצר בשגיאה בזמן ריצה. איזו שורה צריך לתקן?"
+  code: |
+    int[] arr = { 2, 4, 6, 8 };
+    for (int i = arr.Length; i >= 0; i--)
+    {
+        Console.Write(arr[i] + " ");
+    }
+  answer: 2
+  explanation: "האינדקס האחרון הוא `arr.Length - 1`, כלומר 3. הלולאה מתחילה מ-4, ו-`arr[4]` זורק `IndexOutOfRangeException` עוד לפני שמשהו מודפס. מתחילים מ-`arr.Length - 1`."
+  fixed: |
+    int[] arr = { 2, 4, 6, 8 };
+    for (int i = arr.Length - 1; i >= 0; i--)
+    {
+        Console.Write(arr[i] + " ");
+    }
+
+- id: cs.collections.arrays.046
+  type: bug
+  difficulty: 3
+  prompt: "הקוד אמור למחוק את האיבר במקום 0, כך שהמערך יהיה `2 7 4 0`. הוא נעצר בשגיאה בזמן ריצה. איזו שורה צריך לתקן?"
+  code: |
+    int[] arr = { 9, 2, 7, 4 };
+    for (int i = 0; i < arr.Length; i++)
+    {
+        arr[i] = arr[i + 1];
+    }
+    arr[arr.Length - 1] = 0;
+  answer: 2
+  explanation: "בסיבוב האחרון `i` הוא 3, ו-`arr[i + 1]` הוא `arr[4]`, שלא קיים. בהזזה שמאלה כל תא קורא את התא שמימינו, ולכן הלולאה עוצרת אחד לפני הסוף: `i < arr.Length - 1`."
+  fixed: |
+    int[] arr = { 9, 2, 7, 4 };
+    for (int i = 0; i < arr.Length - 1; i++)
+    {
+        arr[i] = arr[i + 1];
+    }
+    arr[arr.Length - 1] = 0;
+
+- id: cs.collections.arrays.047
+  type: bug
+  difficulty: 2
+  prompt: "הקוד אמור להדפיס את האינדקס של ההופעה הראשונה של 9 במערך, כלומר 1. הוא מדפיס 3. איזו שורה צריך לתקן?"
+  code: |
+    int[] arr = { 3, 9, 4, 9 };
+    int x = 9;
+    int first = -1;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        if (arr[i] == x)
+        {
+            first = i;
+        }
+    }
+    Console.WriteLine(first);
+  answer: 6
+  explanation: "בלי בדיקה נוספת, כל הופעה של 9 דורסת את `first`, ונשאר האינדקס של ההופעה האחרונה. מעדכנים רק אם עוד לא נמצאה הופעה: `if (arr[i] == x && first == -1)`."
+  fixed: |
+    int[] arr = { 3, 9, 4, 9 };
+    int x = 9;
+    int first = -1;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        if (arr[i] == x && first == -1)
+        {
+            first = i;
+        }
+    }
+    Console.WriteLine(first);
+
+- id: cs.collections.arrays.048
+  type: bug
+  difficulty: 2
+  prompt: "התוכנית אמורה לקלוט 5 מספרים למערך ולהדפיס אותם. עבור הקלט 1, 2, 3, 4, 5 היא מדפיסה `5 0 0 0 0`. איזו שורה צריך לתקן?"
+  code: |
+    int[] arr = new int[5];
+    for (int i = 0; i < arr.Length; i++)
+    {
+        Console.WriteLine("Enter a number:");
+        arr[0] = int.Parse(Console.ReadLine());
+    }
+    for (int i = 0; i < arr.Length; i++)
+    {
+        Console.Write(arr[i] + " ");
+    }
+  answer: 5
+  explanation: "כל המספרים נקלטים לתא 0, וכל קליטה דורסת את הקודמת. בתוך הלולאה האינדקס הוא `i`, כדי שכל סיבוב יכתוב לתא אחר: `arr[i] = ...`."
+  fixed: |
+    int[] arr = new int[5];
+    for (int i = 0; i < arr.Length; i++)
+    {
+        Console.WriteLine("Enter a number:");
+        arr[i] = int.Parse(Console.ReadLine());
+    }
+    for (int i = 0; i < arr.Length; i++)
+    {
+        Console.Write(arr[i] + " ");
+    }
+
+- id: cs.collections.arrays.049
+  type: single
+  difficulty: 1
+  prompt: איזו שורה יוצרת מערך של 5 מספרים שלמים?
+  options:
+    - "`int[] a = new int[5];`"
+    - "`int a = new int[5];`"
+    - "`int[] a = int[5];`"
+    - "`int[5] a = new int[];`"
+  answer: 0
+  explanation: "הטיפוס של מערך שלמים הוא `int[]`, ואת התאים יוצרים עם `new int[5]`. הגודל נכתב רק אחרי `new`, וכל 5 התאים מתחילים ב-0."
+  optionExplanations:
+    "1": "`int` הוא מספר אחד. משתנה שמחזיק מערך הוא מטיפוס `int[]`."
+    "2": "חסר `new`. בלעדיו לא נוצרים תאים."
+    "3": "הגודל לא נכתב בטיפוס של המשתנה, אלא אחרי `new`."
+
+- id: cs.collections.arrays.050
+  type: single
+  difficulty: 2
+  prompt: איזו לולאה מדפיסה את כל איברי המערך `arr` מהאחרון ועד הראשון?
+  options:
+    - "`for (int i = arr.Length - 1; i >= 0; i--)`"
+    - "`for (int i = arr.Length; i > 0; i--)`"
+    - "`for (int i = arr.Length - 1; i > 0; i--)`"
+    - "`for (int i = arr.Length - 1; i >= 0; i++)`"
+  answer: 0
+  explanation: "האינדקס האחרון הוא `arr.Length - 1` והראשון הוא 0. לכן מתחילים מ-`arr.Length - 1`, ממשיכים כל עוד `i >= 0` ויורדים עם `i--`."
+  optionExplanations:
+    "1": "`arr[arr.Length]` לא קיים, והלולאה תיעצר בשגיאה כבר בסיבוב הראשון."
+    "2": "התנאי `i > 0` עוצר לפני תא 0, ולכן האיבר הראשון לא יודפס."
+    "3": "עם `i++` האינדקס עולה, ובסיבוב השני `arr[arr.Length]` זורק שגיאה."
+
+- id: cs.collections.arrays.051
+  type: single
+  difficulty: 2
+  prompt: "רוצים לקלוט 10 ציונים ולהדפיס כמה מהם גבוהים מהממוצע. למה כאן צריך מערך, ולא מספיק משתנה אחד שקולט בלולאה?"
+  options:
+    - "כי הממוצע ידוע רק אחרי שכל הציונים נקלטו, ואז צריך לעבור עליהם שוב"
+    - "כי בלי מערך אי אפשר לחשב סכום של 10 מספרים"
+    - "כי `Console.ReadLine` עובדת רק עם מערכים"
+    - "כי בלי מערך אי אפשר לחשב ממוצע מסוג `double`"
+  answer: 0
+  explanation: "סכום וממוצע אפשר לחשב תוך כדי קליטה, עם צובר. אבל כדי להשוות כל ציון לממוצע צריך את כל הציונים שוב, אחרי שהממוצע כבר ידוע. מערך שומר אותם למעבר השני."
+  optionExplanations:
+    "1": "צובר בתוך לולאה מחשב סכום גם בלי מערך."
+    "2": "`ReadLine` קולטת שורה אחת, ואפשר לשמור אותה בכל משתנה."
+    "3": "ממוצע מסוג `double` מחשבים עם `(double)sum`, גם בלי מערך."
+
+- id: cs.collections.arrays.052
+  type: single
+  difficulty: 2
+  prompt: כשמוסיפים איבר באמצע מערך, מזיזים את האיברים ימינה בלולאה שרצה מהסוף להתחלה. למה לא מההתחלה לסוף?
+  options:
+    - "כי בהזזה מההתחלה כל תא נדרס לפני שהערך שלו הועתק הלאה"
+    - "כי לולאה עם `i--` רצה מהר יותר"
+    - "כי גודל המערך גדל באחד, וצריך להתחיל מהתא החדש"
+    - "כי אסור לגשת לתא 0 בזמן הזזה"
+  answer: 0
+  explanation: "בהזזה ימינה כל תא מקבל את הערך של התא שמשמאלו. אם מתחילים מההתחלה, התא הבא כבר קיבל ערך חדש לפני שהעתקנו אותו, וכל המערך מתמלא באותו ערך. מהסוף, כל ערך מועתק לפני שנדרס."
+  optionExplanations:
+    "1": "מספר הסיבובים זהה בשני הכיוונים. ההבדל הוא בנכונות, לא במהירות."
+    "2": "גודל מערך קבוע. בהוספה האיבר האחרון נדחק החוצה."
+    "3": "מותר לגשת לכל תא חוקי. הבעיה היא סדר ההעתקה."
+
+- id: cs.collections.arrays.053
+  type: truefalse
+  difficulty: 1
+  prompt: "אם במערך `int[] arr = new int[5];` כותבים `arr[5] = 3;`, המערך גדל ל-6 תאים."
+  answer: false
+  explanation: "גודל מערך נקבע ביצירה ולא משתנה. במערך באורך 5 האינדקס האחרון הוא 4, ולכן `arr[5]` זורק `IndexOutOfRangeException` בזמן ריצה. בגלל זה הוספה ומחיקה נעשות בהזזת איברים."
+
+- id: cs.collections.arrays.054
+  type: truefalse
+  difficulty: 1
+  prompt: "במערך `int[] nums = { 4, 7, 1 };` הערך של `nums.Length` הוא 3, והאינדקס של האיבר האחרון הוא 2."
+  answer: true
+  explanation: "`Length` סופר את התאים: 3. האינדקסים מתחילים מ-0, ולכן הם 0, 1 ו-2, והאחרון הוא תמיד `Length - 1`."
+
+- id: cs.collections.arrays.055
+  type: order
+  difficulty: 2
+  tags: [algorithm]
+  prompt: "סדרו את השורות כך שהתוכנית תדפיס כמה פעמים 5 מופיע במערך, ואת האינדקס של ההופעה הראשונה שלו."
+  code: |
+    int[] arr = { 2, 5, 8, 5, 5 };
+    int x = 5;
+    int count = 0;
+    int first = -1;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        if (arr[i] == x)
+        {
+            count++;
+            if (first == -1)
+            {
+                first = i;
+            }
+        }
+    }
+    Console.WriteLine(count + " " + first);
+  output: "3 1"
+  anyOrder: [[1, 2, 3, 4], [9, [10, 13]]]
+  explanation: "מונה (`count`) ומשתנה חיפוש (`first`) מאותחלים לפני הלולאה. `first` מתחיל ב-1-, שאינו אינדקס חוקי, ומשתנה רק בהופעה הראשונה. המונה גדל בכל הופעה. ההדפסה אחרי הלולאה, כשהספירה הסתיימה."
+
+- id: cs.collections.arrays.056
+  type: order
+  difficulty: 2
+  tags: [algorithm]
+  prompt: "סדרו את השורות כך שהתוכנית תוסיף את המספר 4 במקום 2 במערך, ותדפיס אותו."
+  code: |
+    int[] arr = { 1, 3, 5, 7, 0 };
+    for (int i = arr.Length - 1; i > 2; i--)
+    {
+        arr[i] = arr[i - 1];
+    }
+    arr[2] = 4;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        Console.Write(arr[i] + " ");
+    }
+  output: "1 3 4 5 7"
+  explanation: "הוספה במערך בגודל קבוע: קודם מזיזים ימינה, מהסוף ועד המקום, כדי לפנות את תא 2. רק אחר כך כותבים בו את 4. אם כותבים לפני ההזזה, ה-4 עצמו מועתק ימינה."
+
+- id: cs.collections.arrays.057
+  type: order
+  difficulty: 3
+  tags: [algorithm]
+  prompt: "סדרו את השורות כך שהתוכנית תדפיס את הטמפרטורה הגבוהה ביותר ואת מספר היום הראשון שבו היא נמדדה (היום הראשון הוא יום 1)."
+  code: |
+    int[] temps = { 24, 29, 31, 27, 31 };
+    int max = temps[0], day = 1;
+    for (int i = 1; i < temps.Length; i++)
+    {
+        if (temps[i] > max)
+        {
+            max = temps[i];
+            day = i + 1;
+        }
+    }
+    Console.WriteLine(max + " " + day);
+  output: "31 3"
+  anyOrder: [[7, 8]]
+  explanation: "מתחילים מהאיבר הראשון, והוא נמדד ביום 1. כל ערך גדול יותר מעדכן גם את המקסימום וגם את היום, `i + 1` כי האינדקס מתחיל מ-0. בגלל `>` (ולא `>=`) נשמר היום הראשון מבין שני ימי ה-31."
+
+- id: cs.collections.arrays.058
+  type: cleaner
+  difficulty: 1
+  prompt: איזו גרסה נקייה יותר?
+  options:
+    - |
+      int[] prices = { 12, 30, 7, 25 };
+      int sum = 0;
+      for (int i = 0; i < prices.Length; i++)
+      {
+          sum += prices[i];
+      }
+      Console.WriteLine(sum);
+    - |
+      int[] prices = { 12, 30, 7, 25 };
+      int sum = prices[0] + prices[1] + prices[2] + prices[3];
+      Console.WriteLine(sum);
+    - |
+      int[] prices = { 12, 30, 7, 25 };
+      int sum = 0;
+      for (int i = 0; i < 4; i++)
+      {
+          sum += prices[i];
+      }
+      Console.WriteLine(sum);
+  answer: 0
+  explanation: "הלולאה עם `prices.Length` עובדת לכל גודל של מערך. אם מוסיפים מחיר, אין מה לשנות בקוד."
+  optionExplanations:
+    "1": "כתיבת כל תא בנפרד עובדת רק למערך של 4 בדיוק, ולא מתאימה למערך של 25 ציונים."
+    "2": "המספר 4 הוא מספר קסם (Magic Number). אם גודל המערך ישתנה, הלולאה תדלג על איברים או תחרוג מהמערך. `prices.Length` תמיד נכון."

@@ -63,7 +63,8 @@ test('topic practice: answer, get feedback, finish, see results and progress', a
 
 test('class page: current topic first, review set uses only learned topics', async ({ page }) => {
   await page.goto('/class/');
-  await page.locator('a.class-link').first().click();
+  await expect(page.locator('a.class-link')).toHaveCount(3);
+  await page.locator('a.class-link[href$="/class/yod/"]').click();
   await expect(page).toHaveURL(/\/class\/yod\/$/);
   await expect(page.locator('.current h2')).toContainText('לולאות');
   // later topics of the language are not on the page
@@ -136,7 +137,7 @@ test('sample question on a topic page gives feedback', async ({ page }) => {
 });
 
 test('pages have no horizontal scroll on phones', async ({ page }) => {
-  for (const url of ['/', '/python/', '/csharp/', '/python/basics/variables/', '/about/', '/glossary/', '/class/', '/class/yod/']) {
+  for (const url of ['/', '/python/', '/csharp/', '/python/basics/variables/', '/about/', '/glossary/', '/class/', '/class/yod/', '/class/tet/', '/class/yud-alef/']) {
     await page.goto(url);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, url).toBeLessThanOrEqual(1);

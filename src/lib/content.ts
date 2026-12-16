@@ -293,7 +293,9 @@ export function loadClasses(langs: LoadedLanguage[], dir = CONTENT_DIR): LoadedC
     out.push({ ...c, langTitle_he: lang.title_he, langTitle_en: lang.title_en, topics });
   }
   if (problems.length) throw new ContentError(problems);
-  return out;
+  // youngest grade first ("Grade 9" before "Grade 10"), then by id
+  const grade = (c: LoadedClass) => Number(/\d+/.exec(c.title_en)?.[0] ?? Infinity);
+  return out.sort((a, b) => grade(a) - grade(b) || a.id.localeCompare(b.id));
 }
 
 let classCache: LoadedClass[] | null = null;
