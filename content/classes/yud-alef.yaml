@@ -1,0 +1,52 @@
+# The position of a class on the site. How to update it: docs/CLASSES.md
+# Keep it to what the class's own materials teach (the class thread and its files).
+id: yud-alef
+title_he: כיתה יא׳
+title_en: Grade 11
+lang: csharp
+description_he: תרגול C# לפי החומר שלמדנו בכיתה. הנושא שאנחנו לומדים עכשיו מופיע ראשון, ואחריו כל מה שכבר למדנו.
+# learned topics in teaching order; the LAST one is the current topic.
+# summary_he: what the class learned in this topic, in the class's words.
+topics:
+  - ref: basics/variables
+    summary_he: הכרזה על משתנים, השמה ועדכון ערך.
+  - ref: basics/value-types
+    summary_he: הטיפוסים int, double, bool, char ו-string, ואיזה טיפוס מתאים לכל נתון.
+  - ref: basics/operators
+    summary_he: פעולות חשבון, חילוק שלם, שארית %, השוואות, && ו-||, וההבדל בין = ל-==.
+  - ref: basics/console-io
+    summary_he: קלט עם Console.ReadLine ו-int.Parse, ופלט עם Console.WriteLine.
+  - ref: basics/casting
+    summary_he: חילוק שלם מול (double) לחישוב ממוצע מדויק, ו-Cast ל-int שחותך את החלק העשרוני.
+  - ref: control-flow/conditions
+    summary_he: if, else if ו-else, תנאים מורכבים עם && ו-||, ובדיקת טווח.
+  - ref: control-flow/loops
+    summary_he: לולאה עד קלט מסוים (0 או ‎-1), מונה וצובר, מקסימום ומספר סידורי, תנאי המשך, פירוק מספר לספרות, דגל, ולולאות מקוננות עם טבלת מעקב.
+  - ref: methods/defining-methods
+    summary_he: פונקציה עם חתימה, פרמטרים וערך מוחזר, return מול הדפסה, וקריאה לפונקציה מ-Main בלי לכתוב את הסוגים.
+  - ref: methods/parameters
+    summary_he: מה נכנס לפונקציה ומה יוצא ממנה, שינוי של פרמטר שלא משנה את המשתנה ב-Main, ופונקציה שמשתמשת בפונקציה אחרת.
+  - ref: collections/arrays
+    summary_he: יצירת מערך, אינדקס שמתחיל ב-0, Length, קליטה והדפסה בלולאה, סכום, ממוצע ומקסימום עם האינדקס שלו, הדפסה מהסוף להתחלה, הוספה ומחיקה בהזזה, וחיפוש.
+# not learned yet (ids from src/lib/concepts.ts): questions that use these are hidden from the class
+exclude:
+  - do-while
+  - switch
+  - break-continue
+  - foreach
+  - const
+  - math
+  - int-limits
+  - increment-expression
+  - other-numeric-types
+  - convert
+  - try-parse
+  - composite-format
+  - null-value
+  - string-methods
+  - 2d-arrays
+  - array-param
+  - counting-array
+  - sorting
+note_he: מתכוננים למבחן על פונקציות, דפוסי לולאה, לולאות מקוננות ובסיס של מערכים.
+updated: 2026-12-16

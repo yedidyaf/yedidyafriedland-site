@@ -385,3 +385,233 @@
   output: "True False"
   anyOrder: [[1, [2, 10]]]
   explanation: "מחפשים מחלק בין 2 ל-`n - 1`: מחלק אחד מספיק כדי להחזיר `false` מיד. רק אם הלולאה הסתיימה בלי למצוא מחלק מחזירים `true`, ולכן `return true` נמצא אחרי הלולאה ולא בתוכה. אם הוא בתוך הלולאה, המתודה תחזיר תשובה כבר אחרי בדיקת המחלק 2."
+
+- id: cs.methods.defining-methods.024
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    int a = Twice(6);
+    Console.WriteLine(a + 1);
+    PrintTwice(4);
+
+    static int Twice(int n)
+    {
+        return n * 2;
+    }
+
+    static void PrintTwice(int n)
+    {
+        Console.WriteLine(n * 2);
+    }
+  options: ["13\n8", "12\n8", "13", "7\n8"]
+  answer: 0
+  explanation: "`Twice` מחזירה (return) את 12, הערך נשמר ב-`a` ומודפס 13. `PrintTwice` לא מחזירה כלום (`void`), אבל היא מדפיסה בעצמה את 8. פונקציה שמחזירה ערך נותנת אותו למי שקרא לה, ופונקציה שמדפיסה מציגה אותו על המסך."
+  optionExplanations:
+    "1": "12 הוא הערך ש-`Twice` מחזירה. ההדפסה היא של `a + 1`."
+    "2": "`PrintTwice` היא `void`, אבל יש בתוכה `Console.WriteLine`, ולכן היא מדפיסה 8."
+    "3": "`a` הוא מה ש-`Twice(6)` מחזירה, כלומר 12, ולא 6."
+
+- id: cs.methods.defining-methods.025
+  type: output
+  difficulty: 2
+  tags: [compile-error]
+  prompt: מה יודפס?
+  code: |
+    int x = 3, y = 4;
+    int r = Sum(int x, int y);
+    Console.WriteLine(r);
+
+    static int Sum(int a, int b)
+    {
+        return a + b;
+    }
+  options: ["שגיאת קומפילציה", "7", "34", "0"]
+  answer: 0
+  explanation: "את הטיפוסים כותבים רק בחתימה של הפונקציה, ליד הפרמטרים. בקריאה מעבירים רק ערכים: `Sum(x, y)`. כתיבה של `int` בתוך הקריאה היא שגיאת קומפילציה."
+  optionExplanations:
+    "1": "7 היה מודפס עם `Sum(x, y)`. בקריאה לא כותבים טיפוסים."
+    "2": "`a + b` הוא חיבור של מספרים, לא שרשור. וממילא הקוד לא מתקמפל."
+
+- id: cs.methods.defining-methods.026
+  type: single
+  difficulty: 1
+  prompt: איזו חתימה מתאימה לפונקציה שמקבלת מספר שלם ומחזירה האם הוא זוגי?
+  options:
+    - "`static bool IsEven(int n)`"
+    - "`static IsEven(int n)`"
+    - "`static bool IsEven(n)`"
+    - "`static void IsEven(int n)`"
+  answer: 0
+  explanation: "חתימה כוללת את סוג ההחזרה, את שם הפונקציה ואת הפרמטרים עם הטיפוס של כל אחד. התשובה \"כן או לא\" היא `bool`, והמספר שנכנס הוא `int`."
+  optionExplanations:
+    "1": "חסר סוג ההחזרה. בלעדיו הקוד לא מתקמפל."
+    "2": "לכל פרמטר צריך טיפוס: `int n`."
+    "3": "`void` לא מחזירה ערך, אבל הפונקציה צריכה להחזיר `true` או `false`."
+
+- id: cs.methods.defining-methods.027
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(Half(9));
+    Console.WriteLine(HalfFixed(9));
+
+    static double Half(int n)
+    {
+        return n / 2;
+    }
+
+    static double HalfFixed(int n)
+    {
+        return (double)n / 2;
+    }
+  options: ["4\n4.5", "4.5\n4.5", "4\n4", "4.0\n4.5"]
+  answer: 0
+  explanation: "ב-`Half` החילוק הוא של `int` ב-`int`, ולכן הוא שלם ונותן 4. רק אחרי החישוב התוצאה הופכת ל-`double`, ואז כבר מאוחר. סוג ההחזרה לא משנה את אופן החילוק. ב-`HalfFixed` ההמרה היא לפני החילוק, ולכן מתקבל 4.5."
+  optionExplanations:
+    "1": "סוג ההחזרה `double` לא הופך את `n / 2` לחילוק ממשי. החילוק מחושב קודם, כשלמים."
+    "2": "ב-`HalfFixed` המספר מומר ל-`double` לפני החילוק, ולכן לא מאבדים את החצי."
+    "3": "C# מדפיסה `double` עגול בלי `.0`, כלומר `4`."
+
+- id: cs.methods.defining-methods.028
+  type: bug
+  difficulty: 2
+  prompt: "הפונקציה `SumTo` אמורה להחזיר את סכום המספרים מ-1 עד `n`, ולכן הקוד אמור להדפיס 10. הוא מדפיס 1. איזו שורה צריך לתקן?"
+  code: |
+    Console.WriteLine(SumTo(4));
+
+    static int SumTo(int n)
+    {
+        int sum = 0;
+        for (int i = 1; i <= n; i++)
+        {
+            sum += i;
+            return sum;
+        }
+        return sum;
+    }
+  answer: 9
+  explanation: "`return` מסיים את הפונקציה מיד. כאן הוא בתוך הלולאה, ולכן הפונקציה חוזרת כבר בסיבוב הראשון, עם 1. מוחקים את שורה 9, וה-`return` שאחרי הלולאה מחזיר את הסכום המלא."
+  fixed: |
+    Console.WriteLine(SumTo(4));
+
+    static int SumTo(int n)
+    {
+        int sum = 0;
+        for (int i = 1; i <= n; i++)
+        {
+            sum += i;
+        }
+        return sum;
+    }
+
+- id: cs.methods.defining-methods.029
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(GetLevel(88));
+    Console.WriteLine(GetLevel(55));
+
+    static string GetLevel(int grade)
+    {
+        if (grade >= 90)
+        {
+            return "Excellent";
+        }
+        if (grade >= 75)
+        {
+            return "Good";
+        }
+        if (grade >= 55)
+        {
+            return "Pass";
+        }
+        return "Fail";
+    }
+  options: ["Good\nPass", "Pass\nPass", "Good\nFail", "Good"]
+  answer: 0
+  explanation: "`return` יוצא מהפונקציה מיד, ולכן מספיק `if` אחרי `if` בלי `else`: עבור 88 התנאי הראשון שמתקיים הוא `>= 75`, ומוחזר `Good`. עבור 55 מתקיים `>= 55`, כי `>=` כולל שוויון."
+  optionExplanations:
+    "1": "אחרי `return \"Good\"` הפונקציה כבר הסתיימה. התנאים הבאים לא נבדקים."
+    "2": "`>=` כולל את 55, ולכן מוחזר `Pass`."
+    "3": "יש שתי קריאות, וכל אחת מודפסת בשורה משלה."
+
+- id: cs.methods.defining-methods.030
+  type: output
+  difficulty: 3
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int count = 0;
+    int num = int.Parse(Console.ReadLine());
+    while (num != -1)
+    {
+        if (SumDigits(num) == 10)
+        {
+            count++;
+        }
+        num = int.Parse(Console.ReadLine());
+    }
+    Console.WriteLine(count);
+
+    static int SumDigits(int n)
+    {
+        int sum = 0;
+        while (n > 0)
+        {
+            sum += n % 10;
+            n = n / 10;
+        }
+        return sum;
+    }
+  input: |
+    55
+    123
+    4600
+    91
+    -1
+  options: ["3", "4", "2", "1"]
+  answer: 0
+  explanation: "סכומי הספרות הם 10, 6, 10 ו-10, ולכן 3 מספרים נספרים. הפונקציה מחשבת, ו-`Main` מחליטה מה לעשות עם הערך שחזר. 1- הוא הזקיף: הלולאה נעצרת לפניו."
+  optionExplanations:
+    "1": "4 הוא מספר הקלטים לפני 1-. רק מספרים שסכום הספרות שלהם 10 נספרים, ו-123 לא."
+    "2": "גם 4600 נספר: 4 + 6 + 0 + 0 = 10."
+
+- id: cs.methods.defining-methods.031
+  type: truefalse
+  difficulty: 1
+  prompt: "פונקציה שסוג ההחזרה שלה `void` יכולה להחזיר מספר עם `return x;`."
+  answer: false
+  explanation: "`void` אומר שהפונקציה לא מחזירה ערך. `return x;` בפונקציית `void` הוא שגיאת קומפילציה. פונקציה שמחזירה מספר מוגדרת עם סוג החזרה כמו `int` או `double`."
+
+- id: cs.methods.defining-methods.032
+  type: truefalse
+  difficulty: 2
+  prompt: "אפשר להשתמש בערך שפונקציה מחזירה בלי לשמור אותו קודם במשתנה, למשל `Console.WriteLine(Square(5));`."
+  answer: true
+  explanation: "קריאה לפונקציה שמחזירה ערך היא ביטוי, כמו `2 + 3`. אפשר לשמור אותה במשתנה, להדפיס אותה ישר, או להשתמש בה בתוך חישוב או תנאי, למשל `if (IsEven(n))`."
+
+- id: cs.methods.defining-methods.033
+  type: order
+  difficulty: 2
+  tags: [algorithm]
+  prompt: "סדרו את השורות כך שהפונקציה `AllEven` תחזיר `true` רק אם כל הספרות של המספר זוגיות, בעזרת משתנה דגל."
+  code: |
+    Console.WriteLine(AllEven(2483) + " " + AllEven(4628));
+    static bool AllEven(int n)
+    {
+        bool all = true;
+        while (n > 0)
+        {
+            if (n % 10 % 2 != 0)
+            {
+                all = false;
+            }
+            n = n / 10;
+        }
+        return all;
+    }
+  output: "False True"
+  anyOrder: [[1, [2, 14]]]
+  explanation: "דגל (Flag) מתחיל ב-`true`, לפני הלולאה, ומשתנה ל-`false` ברגע שנמצאת ספרה אי-זוגית. הוא לא חוזר ל-`true`. `n = n / 10` נמצא בסוף הלולאה, אחרי הבדיקה: אם מקטינים קודם, ספרת האחדות לא נבדקת (ב-2483 ה-3 היה מתפספס). ה-`return` אחרי הלולאה, כשכל הספרות נבדקו."

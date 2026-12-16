@@ -19,6 +19,19 @@ export const CONCEPTS = {
   /** ++ / -- whose value is used inside an expression (x++ as a statement or a for step is fine) */
   'increment-expression': { he: '++ ו-- בתוך ביטוי', re: null },
   'other-numeric-types': { he: 'long, float, decimal ו-var', re: /\b(?:long|float|decimal|var|byte|short)\b/ },
+  convert: { he: 'Convert.ToInt32 ודומיו', re: /\bConvert\.To\w+/ },
+  'try-parse': { he: 'int.TryParse', re: /\bTryParse\b/ },
+  'composite-format': { he: 'עיצוב פלט ({0}, :F2, ToString("..."))', re: /"[^"\n]*\{\d+(?:,[^}]*)?(?::[^}]*)?\}|\{[^{}\n]*:[A-Za-z]\d*\}|\.ToString\("/ },
+  'null-value': { he: 'null', re: /\bnull\b/ },
+  /** methods and indexing of strings: s.Length, s[i], s.Substring(...), char.IsDigit(...) */
+  'string-methods': { he: 'פעולות על מחרוזות', re: null },
+  '2d-arrays': { he: 'מערך דו-ממדי', re: /\w\[,+\]|new\s+\w+\[[^\]\n]*,[^\]\n]*\]/ },
+  /** counts[values[i]]++ : an array of counters indexed by the values themselves */
+  'counting-array': { he: 'מערך מונים', re: /\w\[\s*\w+\[[^\]]+\]\s*\]\s*(?:\+\+|\+=|--|-=)|מערך מונים|Counting Array/ },
+  /** sorting algorithms (bubble / selection / insertion sort, Array.Sort) */
+  sorting: { he: 'מיון מערך', re: /\b(?:Bubble|Selection|Insertion) Sort\b|מיון (?:בועות|בחירה|הכנסה)|\bArray\.Sort\b/ },
+  /** an array passed to a method or returned from one (Main(string[] args) does not count) */
+  'array-param': { he: 'העברת מערך לפונקציה', re: /\bstatic\s+\w+\[\]\s+\w+\s*\(|\bstatic\s+[\w\[\]]+\s+(?!Main\b)\w+\s*\([^)]*\w\[\]/ },
 } as const;
 
 export type ConceptId = keyof typeof CONCEPTS;
@@ -29,10 +42,23 @@ function usesIncrementValue(code: string): boolean {
   for (const raw of code.split('\n')) {
     const line = raw.replace(/\/\/.*$/, '').replace(/"(?:[^"\\]|\\.)*"/g, '""').replace(/`/g, '');
     if (!/\+\+|--/.test(line)) continue;
-    if (/^\s*(?:\+\+|--)?\s*[A-Za-z_]\w*\s*(?:\+\+|--)?\s*;\s*$/.test(line)) continue;
+    // a statement of its own: x++; ++x; arr[i]++; counts[v[i]]--; (nothing else on the line uses ++/--)
+    const stmt = /^\s*(?:\+\+|--)?\s*([A-Za-z_][\w.]*(?:\[[^;=]*\])?)\s*(?:\+\+|--)?\s*;\s*$/.exec(line);
+    if (stmt && !/\+\+|--/.test(stmt[1]) && /\+\+|--/.test(line.replace(stmt[1], ''))) continue;
     const forHead = /^\s*for\s*\((.*);(.*);(.*)\)\s*\{?\s*$/.exec(line);
     if (forHead && !/\+\+|--/.test(forHead[1] + forHead[2])) continue;
     return true;
+  }
+  return false;
+}
+
+const STRING_CALL = /\.(?:Substring|ToUpper|ToLower|IndexOf|LastIndexOf|Contains|Replace|Split|Trim|TrimStart|TrimEnd|StartsWith|EndsWith|CompareTo|ToCharArray|PadLeft|PadRight|Insert|Remove|ToString)\(|\b(?:string|char)\.[A-Z]\w*\(/;
+
+/** s.Length, s[i] on a variable declared as string, or a string method call. */
+function usesStringMethods(code: string): boolean {
+  if (STRING_CALL.test(code)) return true;
+  for (const m of code.matchAll(/\bstring\s+(\w+)/g)) {
+    if (new RegExp(`\\b${m[1]}\\s*(?:\\.Length\\b|\\[)`).test(code)) return true;
   }
   return false;
 }
@@ -59,6 +85,11 @@ export function questionConcepts(q: Question): ConceptId[] {
     if (id === 'increment-expression') {
       // `count++` in an explanation is just a statement; a prompt about `++x` asks about its value
       if (usesIncrementValue(code) || /`(?:\+\+|--)\w+`|`\w+(?:\+\+|--)`/.test(q.prompt)) found.push(id);
+    } else if (id === 'string-methods') {
+      if (usesStringMethods(code)) found.push(id);
+    } else if (id === 'null-value') {
+      // a `null` distractor or an explanation that says "int cannot be null" is fine; code that uses it is not
+      if (re!.test(('code' in q && q.code) || '') || (q.type === 'bug' && re!.test(q.fixed ?? ''))) found.push(id);
     } else if (id === 'char' || id === 'other-numeric-types') {
       if (re!.test(code) || /`[^`]*\b(?:char|long|float|decimal|var)\b[^`]*`/.test(q.prompt)) found.push(id);
     } else if (re!.test(text)) found.push(id);

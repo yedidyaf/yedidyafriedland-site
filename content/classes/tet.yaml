@@ -1,0 +1,41 @@
+# The position of a class on the site. How to update it: docs/CLASSES.md
+# Keep it to what the class's own materials teach (the class thread and its files).
+id: tet
+title_he: כיתה ט׳
+title_en: Grade 9
+lang: csharp
+description_he: תרגול C# לפי החומר שלמדנו בכיתה. הנושא שאנחנו לומדים עכשיו מופיע ראשון, ואחריו כל מה שכבר למדנו.
+# learned topics in teaching order; the LAST one is the current topic.
+# summary_he: what the class learned in this topic, in the class's words.
+topics:
+  - ref: basics/variables
+    summary_he: משתנה הוא קופסה עם שם, טיפוס וערך. הכרזה, השמה ושינוי ערך, למשל age = age + 1.
+  - ref: basics/value-types
+    summary_he: חמשת הטיפוסים הבסיסיים int, double, string, char ו-bool, ומה כל אחד מהם יכול להכיל.
+  - ref: basics/console-io
+    summary_he: פלט עם Console.WriteLine ו-Console.Write, שילוב משתנה בטקסט עם + או $"...", וקלט עם Console.ReadLine שמחזירה תמיד string.
+  - ref: basics/casting
+    summary_he: int.Parse ו-double.Parse לקלט, המרה אוטומטית מ-int ל-double, Cast ל-int שחותך את החלק העשרוני, וחילוק שלמים.
+  - ref: basics/operators
+    summary_he: פעולות חשבון ושארית %, סדר פעולות, השמה מקוצרת (+=, -=, *=), ++ ו--, השוואות שנותנות bool, ו-&&, || ו-!.
+# not learned yet (ids from src/lib/concepts.ts): questions that use these are hidden from the class
+exclude:
+  - do-while
+  - switch
+  - break-continue
+  - foreach
+  - const
+  - math
+  - int-limits
+  - increment-expression
+  - other-numeric-types
+  - convert
+  - try-parse
+  - composite-format
+  - null-value
+  - string-methods
+  - 2d-arrays
+  - array-param
+  - counting-array
+  - sorting
+updated: 2026-12-16
