@@ -72,6 +72,7 @@ test('class page: current topic first, review set uses only learned topics', asy
   const topics = new URL((await review.getAttribute('href'))!, page.url()).searchParams.get('topics');
   expect(topics).toContain('control-flow/loops');
   expect(topics).not.toContain('oop/');
+  expect(new URL((await review.getAttribute('href'))!, page.url()).searchParams.get('skip')).toContain('do-while');
   await review.click();
   await expect(page.locator('.qcard')).toBeVisible();
   await expect(page.locator('h1, .exam-title').first()).toContainText('Topic Review');

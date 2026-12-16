@@ -7,6 +7,8 @@ export type CodeLines = string[];
 export type ClientQuestion = Question & {
   chapter: string;
   topic: string;
+  /** features the question uses (src/lib/concepts.ts); a class can leave them out */
+  concepts?: string[];
   /** highlighted `code` */
   codeHtml?: CodeLines;
   /** highlighted options (cleaner: code options) */

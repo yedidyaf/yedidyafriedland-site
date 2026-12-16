@@ -649,3 +649,47 @@
     Console.WriteLine(tens + " " + fives + " " + amount);
   output: "8 1 2"
   explanation: "מתחילים מהמטבע הגדול: `amount / 10` הוא מספר מטבעות ה-10, ו-`amount % 10` הוא מה שנשאר לפרוט. רק אחרי שהסכום עודכן לשארית סופרים מטבעות של 5, ומה שנשאר בסוף הוא מטבעות של 1."
+
+- id: cs.basics.operators.052
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    int price = 4590;
+    Console.WriteLine(price / 100 + " shekels " + price % 100 + " agorot");
+  options: ["45 shekels 90 agorot", "45.9 shekels 90 agorot", "45 shekels 9 agorot", "4590 shekels 0 agorot"]
+  answer: 0
+  explanation: "המחיר נתון באגורות. חילוק שלם ב-100 נותן את השקלים השלמים, 45, והשארית בחלוקה ב-100 נותנת את האגורות שנשארו, 90."
+  optionExplanations:
+    "1": "שני האגפים `int`, ולכן `4590 / 100` הוא 45, בלי חלק עשרוני."
+    "2": "`% 100` משאיר את שתי הספרות האחרונות, 90."
+    "3": "`/` ו-`%` מחושבים לפני השרשור, ולכן המספר מפורק לשקלים ואגורות."
+
+- id: cs.basics.operators.053
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    double total = 17;
+    int people = 4;
+    Console.WriteLine(total / people);
+  options: ["4.25", "4", "4.3", "1"]
+  answer: 0
+  explanation: "`total` הוא `double`, ולכן החילוק ממשי, גם כש-`people` הוא `int`. מספיק שאחד מהשניים ממשי כדי שהתוצאה תהיה 4.25."
+  optionExplanations:
+    "1": "חילוק שלם קורה רק כששני האגפים `int`. כאן `total` הוא `double`."
+    "2": "C# לא מעגל את התוצאה לספרה אחת אחרי הנקודה."
+    "3": "1 היא השארית של 17 ב-4, אבל כאן יש חילוק ולא `%`."
+
+- id: cs.basics.operators.054
+  type: single
+  difficulty: 1
+  tags: [digits]
+  prompt: "איזה ביטוי נותן את ספרת המאות של מספר תלת-ספרתי `n`?"
+  options: ["`n / 100`", "`n % 100`", "`n / 10 % 10`", "`n % 10`"]
+  answer: 0
+  explanation: "חילוק שלם ב-100 מוריד את שתי הספרות האחרונות, ובמספר תלת-ספרתי נשארת רק ספרת המאות. לדוגמה, `739 / 100` הוא 7."
+  optionExplanations:
+    "1": "`n % 100` נותן את שתי הספרות האחרונות, 39 במספר 739."
+    "2": "`n / 10 % 10` נותן את ספרת העשרות."
+    "3": "`n % 10` נותן את ספרת האחדות."

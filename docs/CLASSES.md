@@ -16,8 +16,10 @@ topics:                      # learned topics in TEACHING order; the LAST one is
   - basics/variables
   - basics/operators
   - control-flow/conditions
-  - control-flow/loops       # <- current topic
+  - ref: control-flow/loops  # <- current topic; an entry may carry the class's own summary
+    summary_he: for ו-while, מונה וצובר, לולאה עם זקיף...
 note_he: מבחן על תנאים ולולאות בשבוע הבא.   # optional, shown as a note; remove when stale
+exclude: [do-while, char]    # features not learned yet (src/lib/concepts.ts); hidden from the class
 updated: 2026-12-16          # date of the last update, YYYY-MM-DD
 ```
 
@@ -42,6 +44,15 @@ When yedidya prepares a lesson, worksheet, quiz or exam for a class:
    - A topic that a class is learning should grow toward a bank of 40-50 questions
      with every type: `output` (also with `input`), `bug`, `single`, `truefalse`,
      `order`, and `cleaner` where natural.
+   - Stay inside what the class's own materials (its thread and files) teach, in the
+     class's words (e.g. "לולאה עם זקיף", "פירוק מספר לספרות", "מונה וצובר", "דגל").
+     Features the class has not learned go in the class's `exclude` list (ids in
+     `src/lib/concepts.ts`); questions that use them are hidden from the class page and its
+     practice sets automatically. Remove an id from `exclude` once the class learns it.
+   - A complete program that reads input (bug, cleaner, order questions) prints a prompt
+     before every `Console.ReadLine()`, e.g. `Console.WriteLine("Enter a grade:");`, as the
+     teacher requires in class. Trace questions (`output` with `input`) follow the class's
+     exam style and read without prompts, so the printed output stays short.
    - If the material needs a concept that no topic covers, add it to the closest
      topic's `summary_he` only if it fits the Bagrut scope; otherwise ask yedidya.
 4. **Check:** `npm run validate -- --strict`, `npm run verify:csharp` (needs .NET 8;

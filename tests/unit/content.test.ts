@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { loadClasses, loadContent, ContentError } from '../../src/lib/content';
+import { questionConcepts } from '../../src/lib/concepts';
 import { inline, bilingual } from '../../src/lib/text';
 
 describe('content', () => {
@@ -31,6 +32,24 @@ describe('classes', () => {
       'id: x\ntitle_he: כיתה\ntitle_en: Class\nlang: csharp\ndescription_he: תיאור של הכיתה\ntopics: [basics/nope]\nupdated: 2026-01-01\n',
     );
     expect(() => loadClasses(langs, dir)).toThrow(ContentError);
+  });
+});
+
+describe('concepts', () => {
+  const q = (code: string, extra = {}) => ({ id: 'cs.a.b.001', type: 'output', difficulty: 1, prompt: 'מה יודפס?', explanation: 'הסבר כלשהו לשאלה', code, options: ['1', '2'], answer: 0, ...extra }) as never;
+  it('finds do-while, char and string', () => {
+    expect(questionConcepts(q('int i = 0;\ndo\n{\n    i++;\n} while (i < 3);'))).toContain('do-while');
+    expect(questionConcepts(q("char c = 'a';"))).toContain('char');
+    expect(questionConcepts(q('string s = "";'))).toContain('string');
+  });
+  it('allows ++ as a statement or a for step, not inside an expression', () => {
+    expect(questionConcepts(q('for (int i = 0; i < 3; i++)\n{\n    count++;\n}'))).toEqual([]);
+    expect(questionConcepts(q('int b = a++ + 1;'))).toContain('increment-expression');
+  });
+  it('a class hides questions that use what it excluded', () => {
+    const yod = loadClasses(loadContent()).find((c) => c.id === 'yod')!;
+    const loops = loadContent().find((l) => l.id === 'csharp')!.chapters.find((c) => c.id === 'control-flow')!.topics.find((t) => t.id === 'loops')!;
+    expect(yod.topics.at(-1)!.questionCount).toBeLessThan(loops.questions.length);
   });
 });
 

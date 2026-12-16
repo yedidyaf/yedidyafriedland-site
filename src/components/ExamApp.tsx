@@ -6,6 +6,7 @@
  *   lang=python|csharp  mode=topic|chapter|mixed|simulation|mistakes
  *   chapter=<id> topic=<id> chapters=a,b,c count=N feedback=instant|end
  *   topics=<chapter>/<topic>,...  (mixed mode: only these topics, e.g. from a class page)
+ *   skip=<concept>,...  (leave out questions that use these features; a class has not learned them)
  *   result=<examId>  (show a finished exam from history)
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -80,7 +81,8 @@ async function buildFromParams(p: URLSearchParams): Promise<{ exam: ActiveExam; 
         ? [...(p.get('chapters') ?? '').split(','), ...p.getAll('ch')].filter(Boolean)
         : index.chapters.map((c) => c.id);
   const loaded = await loadQuestions(lang, chapterIds);
-  const all = Object.values(loaded.byId);
+  const skip = new Set((p.get('skip') ?? '').split(',').filter(Boolean));
+  const all = Object.values(loaded.byId).filter((q) => !q.concepts?.some((c) => skip.has(c)));
   const state = load();
   const seed = Date.now();
   const rand = rng(seed);

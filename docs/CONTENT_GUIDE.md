@@ -90,7 +90,9 @@ Exactly one option is correct under every reasonable reading.
 - C#: write a modern `Program.cs` - top-level statements, then any type declarations
   after them (see the C# section). Implicit usings are on.
 - Keyboard input: a program may read input (`Console.ReadLine()` in C#, `input()` in
-  Python) when the question gives it in `input`, one value per line. The site shows the
+  Python) when the question gives it in `input`, one value per line. In C# bug, cleaner
+  and order questions that are complete programs, print a prompt before every
+  `Console.ReadLine()` (`Console.WriteLine("Enter a grade:");`), as taught in class. The site shows the
   values under the code and CI feeds them to the program. Write the prompt as
   `מה יודפס עבור הקלט הנתון?`. Use it only from the topic that teaches input onward.
   ```yaml
