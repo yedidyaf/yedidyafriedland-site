@@ -1,10 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getContent } from '../lib/content';
+import { getClasses, getContent } from '../lib/content';
 import { href } from '../lib/url';
-import { siteName } from '../site';
+import { SITE, siteName } from '../site';
+
 import { bidi } from '../lib/text';
 const langs = getContent();
+const classes = getClasses();
 const count = (l: (typeof langs)[number]) => l.chapters.reduce((n, c) => n + c.topics.reduce((m, t) => m + t.questions.length, 0), 0);
 const total = langs.reduce((n, l) => n + count(l), 0);
 const description = `לומדים Python ו-C# דרך מבחנים: ${total} שאלות עם הסבר מלא, מבחני סימולציה, קוד נקי, OOP וארכיטקטורה. בחינם, בלי הרשמה.`;
@@ -17,6 +19,17 @@ const description = `לומדים Python ו-C# דרך מבחנים: ${total} ש�
       <span class="circled">מתרגלים?<svg viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M12 38 C 20 8, 180 4, 190 32 C 198 58, 30 66, 14 44 C 8 34, 40 20, 70 16" /></svg></span>
     </h1>
     <p class="lead">בחרו שפה, ואחר כך פרק. אחרי כל שאלה מופיע הסבר מלא.</p>
+
+    {classes.length > 0 && (
+      <nav class="class-strip" aria-label="דפי הכיתות">
+        <span>לומדים אצלי בכיתה? התרגול לפי מה שלמדנו נמצא בדף הכיתה:</span>
+        <span class="class-links">
+          {classes.map((c) => (
+            <a class="btn sm secondary" href={href(`/class/${c.id}/`)}>{c.title_he}</a>
+          ))}
+        </span>
+      </nav>
+    )}
 
     <ul class="choices" aria-label="בחירת שפה">
       {langs.map((l, i) => (
@@ -33,6 +46,10 @@ const description = `לומדים Python ו-C# דרך מבחנים: ${total} ש�
       ))}
     </ul>
     <p class="muted small note">בחינם ובלי הרשמה. ההתקדמות נשמרת רק בדפדפן שלכם.</p>
+    <p class="byline">
+      את האתר בניתי אני, <strong>{SITE.name_he}</strong>, מפתח תוכנה ומרצה לתכנות. השאלות כאן הן דרך טובה לתרגל לצד שיעורים, קורס או ספר.
+      <a href={href('/about/')}>עוד עליי</a>
+    </p>
   </section>
 </Base>
 <style>
@@ -40,7 +57,8 @@ const description = `לומדים Python ו-C# דרך מבחנים: ${total} ש�
   .home h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.15; margin-bottom: .35em; }
   .home .lead { color: var(--muted); margin: 0 auto 2em; max-width: 36em; }
   .circled { position: relative; display: inline-block; white-space: nowrap; }
-  .circled svg { position: absolute; inset: -14px -20px -10px -20px; width: calc(100% + 40px); height: calc(100% + 24px); overflow: visible; }
+  /* sized in proportion to the word, so the ring stays on it at any font size */
+  .circled svg { position: absolute; top: -14px; right: -9%; width: 118%; height: calc(100% + 24px); overflow: visible; }
   .circled path { fill: none; stroke: var(--pen); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .choices { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px; max-width: 860px; }
   .lang-card {
@@ -58,5 +76,8 @@ const description = `לומדים Python ו-C# דרך מבחנים: ${total} ש�
   .lang-meta { font-size: .9rem; margin-top: 4px; border-top: 1px dashed var(--border); padding-top: 10px; }
   .go { margin-top: 14px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .note { margin-top: 28px; }
+  .class-strip { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 14px; margin: -1em auto 2.2em; max-width: 860px; }
+  .class-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .byline { max-width: 40em; margin: 20px auto 0; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .lang-card { transition: none; } .lang-card:hover { transform: none; } }
 </style>

@@ -18,6 +18,7 @@ const classes = getClasses();
             <a class="class-link" href={href(`/class/${c.id}/`)}>
               <h2>{bilingual(c.title_he, c.title_en)}</h2>
               <span class="muted">{bidi(c.langTitle_en)} · עכשיו לומדים: {bilingual(cur.title_he, cur.title_en)}</span>
+              <span class="go">לדף הכיתה <span aria-hidden="true">←</span></span>
             </a>
           </li>
         );
@@ -30,6 +31,9 @@ const classes = getClasses();
   .class-list li { box-shadow: inset 0 -1px 0 var(--border); }
   .class-list li:first-child { box-shadow: inset 0 2px 0 var(--text), inset 0 -1px 0 var(--border); }
   .class-link { display: block; padding: 8px 0 var(--ln); color: var(--text); text-decoration: none; }
-  .class-link h2 { margin: 0; line-height: var(--ln); }
-  @media (hover: hover) { .class-link:hover h2 { color: var(--pen); } }
+  .class-link { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: end; }
+  .class-link h2 { margin: 0; line-height: var(--ln); grid-column: 1; }
+  .class-link .muted { grid-column: 1; }
+  .class-link .go { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-weight: 700; text-decoration: underline; text-underline-offset: 6px; }
+  @media (hover: hover) { .class-link:hover h2, .class-link:hover .go { color: var(--pen); } }
 </style>

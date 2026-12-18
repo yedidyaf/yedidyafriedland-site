@@ -14,7 +14,7 @@ import type { ClientQuestion } from '../lib/types';
 
 type OrderQuestion = Extract<ClientQuestion, { type: 'order' }>;
 
-/** How many positions hold a right line. */
+/** How many lines are already in the right order relative to each other. */
 export function linesInPlace(q: OrderQuestion, arranged: number[]): number {
   return orderMarks(q.code, arranged, q.anyOrder).filter(Boolean).length;
 }
@@ -121,7 +121,7 @@ export default function OrderBoard({ q, answer, order, locked, onAnswer }: Props
                 </span>
               )}
               {marks && (
-                <span class="mark" aria-label={marks[pos] ? 'במקום הנכון' : 'לא במקום הנכון'}>
+                <span class="mark" aria-label={marks[pos] ? 'בסדר הנכון' : 'צריך להזיז'}>
                   {marks[pos] ? '✓' : '✗'}
                 </span>
               )}

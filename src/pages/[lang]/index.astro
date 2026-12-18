@@ -85,7 +85,8 @@ const topicKeys = lang.chapters.flatMap((c) => c.topics.map((t) => `${lang.id}/$
   <script type="application/json" id="lang-data" set:html={JSON.stringify({ id: lang.id, blueprint: sim.blueprint, chapters: lang.chapters.map((c) => ({ id: c.id, topics: c.topics.map((t) => ({ id: t.id })) })), topicKeys })} />
 </Base>
 <script>
-  import { load } from '../../lib/storage';
+  import { load, openExamsNewestFirst } from '../../lib/storage';
+  import { plain } from '../../lib/text';
   import { level, mastery, readiness, LEVEL_LABEL } from '../../lib/scoring';
   import { href } from '../../lib/url';
   const data = JSON.parse(document.getElementById('lang-data')!.textContent!);
@@ -102,14 +103,15 @@ const topicKeys = lang.chapters.flatMap((c) => c.topics.map((t) => `${lang.id}/$
   (document.getElementById('readiness-bar') as HTMLElement).style.width = `${rd}%`;
   const target = location.hash && document.getElementById(location.hash.slice(1));
   if (target instanceof HTMLDetailsElement) target.open = true;
-  const ex = s.activeExam;
-  if (ex && ex.lang === data.id) {
+  // the most recently touched open exam in this language
+  const ex = openExamsNewestFirst(s).find((e) => e.lang === data.id);
+  if (ex) {
     const box = document.getElementById('resume')!;
     const a = document.createElement('a');
-    a.href = href('/exam/');
+    a.href = href(`/exam/?resume=${ex.id}`);
     a.className = 'btn sm';
     a.textContent = 'להמשיך';
-    box.textContent = `יש לכם מבחן פתוח: ${ex.title} (נענו ${Object.keys(ex.answers).length} מתוך ${ex.questionIds.length}). `;
+    box.textContent = `יש לכם מבחן פתוח: ${plain(ex.title)} (נענו ${Object.keys(ex.answers).length} מתוך ${ex.questionIds.length}). `;
     box.append(a);
     box.hidden = false;
   }

@@ -1,4 +1,5 @@
 ---
+import { href } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import ProgressApp from '../../components/ProgressApp';
 import { getContent } from '../../lib/content';
@@ -6,7 +7,8 @@ const langs = getContent().map((l) => l.id);
 ---
 <Base title="ההתקדמות שלי - My Progress" description="ההתקדמות שלכם לפי נושא, המוכנות למבחן והיסטוריית המבחנים. נשמר רק בדפדפן שלכם." noindex>
   <div class="container">
-    <h1 style="margin-top:24px">ההתקדמות שלי - My Progress</h1>
+    <nav class="breadcrumbs" aria-label="פירורי לחם"><a href={href('/')}>בית</a> / <span>ההתקדמות שלי</span></nav>
+    <h1>ההתקדמות שלי - My Progress</h1>
     <ProgressApp client:only="preact" langs={langs} />
   </div>
 </Base>

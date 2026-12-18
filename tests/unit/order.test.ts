@@ -36,8 +36,11 @@ describe('order questions', () => {
     expect(isOrderCorrect(two, [0, 3, 4, 1, 2, 5, 6, 7], any)).toBe(true);
     expect(isOrderCorrect(two, [5, 0, 6, 1, 2, 3, 4, 7], any)).toBe(false);
   });
-  it('marks lines in place', () => {
-    expect(orderMarks(code, [0, 1, 2, 5, 4, 3], [[1, 2]])).toEqual([true, true, true, false, true, false]);
+  it('marks the lines that are already in the right order relative to the others', () => {
+    // 5 and 3 swapped: 0, 1, 2 and one more line keep their relative order, two lines need a move
+    expect(orderMarks(code, [0, 1, 2, 5, 4, 3], [[1, 2]]).filter(Boolean)).toHaveLength(4);
+    // one line moved to the end marks only that line, not every line after its old place
+    expect(orderMarks(code, [1, 2, 3, 4, 5, 0], [[1, 2]])).toEqual([true, true, true, true, true, false]);
     expect(orderMarks(code, [1, 0, 2, 3, 4, 5], [[1, 2]]).every(Boolean)).toBe(true);
   });
   it('never starts from a correct order', () => {

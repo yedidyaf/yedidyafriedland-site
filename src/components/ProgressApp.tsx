@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { fetchIndex } from '../lib/client-data';
 import { level, mastery, readiness, LEVEL_LABEL } from '../lib/scoring';
-import { load, subscribe, type State } from '../lib/storage';
+import { load, openExamsNewestFirst, subscribe, type State } from '../lib/storage';
 import { bilingual, bidi } from '../lib/text';
 import { href } from '../lib/url';
 import type { LanguageIndex } from '../lib/types';
@@ -28,7 +28,7 @@ export default function ProgressApp({ langs }: { langs: string[] }) {
   if (!state) return <p class="muted">טוען...</p>;
 
   const answered = Object.keys(state.questions).length;
-  if (!answered && !state.exams.length)
+  if (!answered && !state.exams.length && !state.openExams.length)
     return (
       <div class="card center-pad">
         <p>עוד לא עניתם על שאלות בדפדפן הזה. כאן תראו את ההתקדמות שלכם לפי נושא, את המוכנות למבחן ואת היסטוריית המבחנים.</p>
@@ -42,16 +42,28 @@ export default function ProgressApp({ langs }: { langs: string[] }) {
     );
 
   const exams = [...state.exams].reverse();
-  const ex = state.activeExam;
+  const open = openExamsNewestFirst(state);
   return (
     <div class="stack">
-      {ex && (
-        <p class="notice">
-          יש לכם מבחן פתוח: {bidi(ex.title)}.{' '}
-          <a class="btn sm" href={href('/exam/')}>
-            להמשיך
-          </a>
-        </p>
+      {open.length > 0 && (
+        <div class="notice">
+          <strong>{open.length === 1 ? 'מבחן פתוח' : `${open.length} מבחנים פתוחים`}</strong>
+          <ul class="open-list">
+            {open.map((ex) => (
+              <li key={ex.id}>
+                <span>
+                  {bidi(ex.title)}{' '}
+                  <span class="muted small">
+                    · נענו {Object.keys(ex.answers).length} מתוך {ex.questionIds.length}
+                  </span>
+                </span>
+                <a class="btn sm" href={href(`/exam/?resume=${ex.id}`)}>
+                  להמשיך
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       <div class="grid cols-3">
         <div class="card stat">

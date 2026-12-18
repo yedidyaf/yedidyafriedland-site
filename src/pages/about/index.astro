@@ -18,7 +18,8 @@ const jsonLd = [
 ---
 <Base title={`אודות ${SITE.name_he} - About ${SITE.name_en}`} rawTitle description={`${SITE.name_he} - ${SITE.name_en}, מפתח תוכנה ומרצה לתכנות. תרגול Python ו-C# דרך מבחנים עם הסברים.`} jsonLd={jsonLd}>
   <div class="container prose">
-    <h1 style="margin-top:24px">אודות - About</h1>
+    <nav class="breadcrumbs" aria-label="פירורי לחם"><a href={href('/')}>בית</a> / <span>אודות</span></nav>
+    <h1>אודות - About</h1>
     <p class="lead">
       שלום, אני <strong>{SITE.name_he}</strong> <span class="muted" dir="ltr">{SITE.name_en}</span>, מפתח תוכנה ומרצה לתכנות.
     </p>
