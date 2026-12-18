@@ -81,6 +81,7 @@ export function createExam(opts: {
   feedback: 'instant' | 'end';
   timeLimitSec?: number;
   passScore?: number;
+  classId?: string;
   seed?: number;
   now?: Date;
 }): ActiveExam {
@@ -108,6 +109,7 @@ export function createExam(opts: {
     startedAt: (opts.now ?? new Date()).toISOString(),
     timeLimitSec: opts.timeLimitSec,
     passScore: opts.passScore,
+    ...(opts.classId ? { classId: opts.classId } : {}),
   };
 }
 
@@ -132,6 +134,7 @@ export function grade(exam: ActiveExam, byId: Record<string, ClientQuestion>, no
     correct,
     score,
     passed: exam.passScore !== undefined ? score >= exam.passScore : undefined,
+    ...(exam.classId ? { classId: exam.classId } : {}),
     answers,
   };
 }

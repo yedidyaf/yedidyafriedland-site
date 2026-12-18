@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { fetchIndex } from '../lib/client-data';
 import { level, mastery, readiness, LEVEL_LABEL } from '../lib/scoring';
 import { load, subscribe, type State } from '../lib/storage';
-import { bilingual } from '../lib/text';
+import { bilingual, bidi } from '../lib/text';
 import { href } from '../lib/url';
 import type { LanguageIndex } from '../lib/types';
 
@@ -47,7 +47,7 @@ export default function ProgressApp({ langs }: { langs: string[] }) {
     <div class="stack">
       {ex && (
         <p class="notice">
-          יש לכם מבחן פתוח: {ex.title}.{' '}
+          יש לכם מבחן פתוח: {bidi(ex.title)}.{' '}
           <a class="btn sm" href={href('/exam/')}>
             להמשיך
           </a>
@@ -104,7 +104,7 @@ export default function ProgressApp({ langs }: { langs: string[] }) {
                         <tr>
                           <td>
                             <a href={href(`/${ix.id}/${c.id}/${t.id}/`)}>{bilingual(t.title_he, t.title_en)}</a>
-                            <div class="muted small">{c.title_he}</div>
+                            <div class="muted small">{bidi(c.title_he)}</div>
                           </td>
                           <td>
                             <span class={`lvl ${lv}`}>
@@ -147,7 +147,7 @@ export default function ProgressApp({ langs }: { langs: string[] }) {
                 {exams.map((e) => (
                   <tr>
                     <td class="small">{fmtDate(e.finishedAt)}</td>
-                    <td>{e.title}</td>
+                    <td>{bidi(e.title)}</td>
                     <td class="small">{MODE_LABEL[e.mode]}</td>
                     <td>
                       <strong class={e.passed === false ? 'text-danger' : e.passed ? 'text-success' : ''}>{e.score}</strong>

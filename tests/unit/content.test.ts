@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { loadClasses, loadContent, ContentError } from '../../src/lib/content';
 import { questionConcepts } from '../../src/lib/concepts';
-import { inline, bilingual } from '../../src/lib/text';
+import { inline, bilingual, bidi, plain } from '../../src/lib/text';
 
 describe('content', () => {
   it('loads and validates all content', () => {
@@ -71,10 +71,20 @@ describe('concepts', () => {
 
 describe('text', () => {
   it('escapes HTML and formats inline code', () => {
-    expect(inline('<b> `a<b` **x**')).toBe('&lt;b&gt; <code class="ic" dir="ltr">a&lt;b</code> <strong>x</strong>');
+    expect(inline('<b> `a<b` **x**')).toBe('&lt;\u2066b\u2069&gt; <code class="ic" dir="ltr">a&lt;b</code> <strong>\u2066x\u2069</strong>');
   });
   it('keeps C# readable in RTL', () => {
-    expect(bilingual('סי שארפ', 'C#')).toBe('סי שארפ - C#‎');
+    expect(bilingual('סי שארפ', 'C#')).toBe('סי שארפ - \u2066C#\u2069');
+  });
+  it('isolates Latin runs in Hebrew prose, keeping a final period outside', () => {
+    expect(bidi('הבסיס של כל תוכנית C#.')).toBe('הבסיס של כל תוכנית \u2066C#\u2069.');
+    expect(bidi('for ו-while, int.Parse')).toBe('\u2066for\u2069 ו-\u2066while\u2069, \u2066int.Parse\u2069');
+    expect(bidi(bidi('C# Conventions'))).toBe('\u2066C# Conventions\u2069');
+    expect(bidi('a &amp; b &#39;')).toBe('\u2066a\u2069 &amp; \u2066b\u2069 &#39;');
+  });
+  it('isolates the whole English part of a bilingual title', () => {
+    expect(bilingual('מוסכמות C#', 'C# Conventions')).toBe('מוסכמות \u2066C#\u2069 - \u2066C# Conventions\u2069');
+    expect(plain(bilingual('מוסכמות C#', 'C# Conventions'))).toBe('מוסכמות C# - C# Conventions');
   });
 });
 

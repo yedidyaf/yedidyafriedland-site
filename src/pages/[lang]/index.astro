@@ -18,7 +18,7 @@ const topicKeys = lang.chapters.flatMap((c) => c.topics.map((t) => `${lang.id}/$
   <div class="container ruled">
     <nav class="breadcrumbs" aria-label="פירורי לחם"><a href={href('/')}>בית</a> / <span>{lang.title_he}</span></nav>
     <h1>{bilingual(lang.title_he, lang.title_en)}</h1>
-    <p class="lead muted">{lang.description_he}</p>
+    <p class="lead muted">{bidi(lang.description_he)}</p>
 
     <div id="resume" class="notice" hidden></div>
 

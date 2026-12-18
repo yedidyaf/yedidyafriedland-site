@@ -4,7 +4,7 @@ import SampleQuestion from '../../../../components/SampleQuestion';
 import { getContent } from '../../../../lib/content';
 import { clientQuestion } from '../../../../lib/build-data';
 import { href } from '../../../../lib/url';
-import { bilingual } from '../../../../lib/text';
+import { bilingual, bidi } from '../../../../lib/text';
 import { QUESTION_TYPE_LABELS, type QuestionType } from '../../../../lib/schema';
 import { SITE } from '../../../../site';
 import { personId } from '../../../../lib/seo';
@@ -65,7 +65,7 @@ const jsonLd = [
       <a href={href(`/${lang.id}/${chapter.id}/`)}>{chapter.title_he}</a> / <span>{topic.title_he}</span>
     </nav>
     <h1>{bilingual(topic.title_he, topic.title_en)}</h1>
-    <p class="lead">{topic.summary_he}</p>
+    <p class="lead">{bidi(topic.summary_he)}</p>
     <p class="muted">
       {topic.questions.length} שאלות:
       {typeCounts.map(([t, n], i) => <span>{i ? ', ' : ' '}{n} {QUESTION_TYPE_LABELS[t as QuestionType].he}</span>)}.

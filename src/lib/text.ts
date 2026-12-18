@@ -25,7 +25,27 @@ export function prose(s: string): string {
     .join('');
 }
 
-/** Keeps "C#" (and similar names ending in a neutral char) from flipping to "#C" inside RTL text. */
-export const bidi = (s: string) => s.replace(/C#(?!\u200e)/g, 'C#\u200e');
+const LRI = '\u2066';
+const PDI = '\u2069';
+/**
+ * A run of Latin words inside Hebrew prose: "C#", "int.Parse", "Console.ReadLine()", "C# Conventions".
+ * Words joined by spaces, dots or hyphens are one run ("Object-Oriented Programming").
+ * Not after "&" (an HTML entity), a word char or "#".
+ * A trailing dot stays outside, so a sentence's final period stays at the RTL end.
+ */
+const LATIN_RUN = /(?<![&\w#])[A-Za-z_][\w#+]*(?:(?:\.| +|-)[A-Za-z_][\w#+]*)*(?:\(\))?/g;
 
-export const bilingual = (he: string, en: string) => bidi(he === en ? he : `${he} - ${en}`);
+/**
+ * Wraps every Latin run in an LTR isolate, so neutral characters at its edges ("#" in C#, "++",
+ * a following " - ") can't jump to the other side of the run inside RTL text. Idempotent: marks
+ * already in the text are dropped first, then the runs are wrapped again.
+ */
+export const bidi = (s: string) => plain(s).replace(LATIN_RUN, (m) => `${LRI}${m}${PDI}`);
+
+/** "עברית - English" with the English part isolated as a whole, so "C# - C# Conventions" can't reorder. */
+export const bilingual = (he: string, en: string) => (he === en ? bidi(he) : `${bidi(he)} - ${LRI}${plain(en)}${PDI}`);
+
+/** For <title> and meta tags: drops the invisible direction marks, which search results don't need. */
+export function plain(s: string): string {
+  return s.replace(/[\u200e\u2066-\u2069]/g, '');
+}

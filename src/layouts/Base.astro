@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE, siteName } from '../site';
 import { personLd, websiteLd } from '../lib/seo';
+import { plain } from '../lib/text';
 
 interface Props {
   title: string;
@@ -14,7 +15,10 @@ interface Props {
   /** Use the title as is, without the " | site name" suffix (home page). */
   rawTitle?: boolean;
 }
-const { title, description, jsonLd = [], noindex = false, rawTitle = false } = Astro.props;
+const { jsonLd = [], noindex = false, rawTitle = false } = Astro.props;
+// direction marks are for the page body only: titles and meta tags get the bare text
+const title = plain(Astro.props.title);
+const description = plain(Astro.props.description);
 const fullTitle = rawTitle || title === siteName ? title : `${title} | ${siteName}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');

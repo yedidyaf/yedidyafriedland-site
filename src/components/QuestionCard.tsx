@@ -10,6 +10,7 @@ import { QUESTION_TYPE_LABELS } from '../lib/schema';
 import { isCorrect, partialScore, type Answer } from '../lib/scoring';
 import type { ClientQuestion } from '../lib/types';
 import OrderBoard, { linesInPlace } from './OrderBoard';
+import { SITE } from '../site';
 
 interface Props {
   q: ClientQuestion;
@@ -48,7 +49,7 @@ export default function QuestionCard({ q, answer, onAnswer, order, mode, number,
           <span class="badge">
             {label.he} - <span class="en-term">{label.en}</span>
           </span>
-          <span class="diff" title={`רמת קושי ${q.difficulty} מתוך 3`} aria-label={`רמת קושי ${q.difficulty} מתוך 3`}>
+          <span class="diff" role="img" title={`רמת קושי ${q.difficulty} מתוך 3`} aria-label={`רמת קושי ${q.difficulty} מתוך 3`}>
             {[1, 2, 3].map((d) => (
               <i class={d <= q.difficulty ? 'on' : ''} />
             ))}
@@ -250,6 +251,10 @@ function Feedback({ q, answer, correct }: { q: ClientQuestion; answer?: Answer; 
           <CodeBlock lines={q.fixedHtml} numbers correctLine={q.answer} />
         </div>
       )}
+      <p class="qid muted small">
+        מזהה השאלה: <code dir="ltr">{q.id}</code> ·{' '}
+        <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(`טעות בשאלה ${q.id}`)}`}>מצאתם טעות? כתבו לי</a>
+      </p>
     </section>
   );
 }

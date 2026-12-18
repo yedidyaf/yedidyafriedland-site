@@ -28,6 +28,8 @@ export interface ExamSummary {
   correct: number;
   score: number; // 0..100
   passed?: boolean;
+  /** the class page the exam was started from (e.g. "yod"), for the way back */
+  classId?: string;
   /** omitted for old exams beyond MAX_FULL_EXAMS */
   answers?: { q: string; ok: boolean; a?: Answer }[];
 }
@@ -51,6 +53,8 @@ export interface ActiveExam {
   startedAt: string;
   timeLimitSec?: number;
   passScore?: number;
+  /** the class page the exam was started from (e.g. "yod"), for the way back */
+  classId?: string;
 }
 
 export interface Settings {
