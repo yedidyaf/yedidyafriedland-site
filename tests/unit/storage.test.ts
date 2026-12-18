@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyState, makeExport, mergeStates, migrate, parseImport, pushExam, recordAnswer, ImportError, MAX_FULL_EXAMS } from '../../src/lib/storage';
+import { emptyState, makeExport, mergeStates, migrate, parseImport, pushExam, recordAnswer, ImportError, MAX_FULL_EXAMS, putOpenExam, dropOpenExam, MAX_OPEN_EXAMS } from '../../src/lib/storage';
 
 describe('storage', () => {
   it('migrates garbage to an empty state', () => {
@@ -26,10 +26,28 @@ describe('storage', () => {
     expect(() => parseImport('{"app":"other"}')).toThrow(ImportError);
   });
 
+  it('migrates a schema 1 open exam into the open exams list', () => {
+    const s = migrate({ schemaVersion: 1, activeExam: { id: 'old' } });
+    expect(s.schemaVersion).toBe(2);
+    expect(s.openExams.map((e) => e.id)).toEqual(['old']);
+    expect('activeExam' in s).toBe(false);
+    expect(migrate({ schemaVersion: 1, activeExam: null }).openExams).toEqual([]);
+  });
+
+  it('keeps several open exams and drops the least recently touched over the limit', () => {
+    const s = emptyState();
+    for (let i = 0; i < MAX_OPEN_EXAMS + 2; i++) putOpenExam(s, { id: `e${i}`, startedAt: '2026-01-01' } as never, new Date(2026, 0, 1, 0, i));
+    expect(s.openExams.map((e) => e.id)).toEqual(['e2', 'e3', 'e4', 'e5', 'e6']);
+    putOpenExam(s, { ...s.openExams[0] }, new Date(2026, 0, 2));
+    expect(s.openExams.at(-1)!.id).toBe('e2');
+    dropOpenExam(s, 'e2');
+    expect(s.openExams.map((e) => e.id)).not.toContain('e2');
+  });
+
   it('never exports an open exam', () => {
     const s = emptyState();
-    s.activeExam = { id: 'x' } as never;
-    expect(makeExport(s).data.activeExam).toBeNull();
+    s.openExams = [{ id: 'x' } as never];
+    expect(makeExport(s).data.openExams).toEqual([]);
   });
 
   it('merges exams by id and keeps the newest question stat', () => {

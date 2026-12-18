@@ -54,6 +54,9 @@ export default function QuestionCard({ q, answer, onAnswer, order, mode, number,
               <i class={d <= q.difficulty ? 'on' : ''} />
             ))}
           </span>
+          <span class="diff-word muted small" aria-hidden="true">
+            {['קלה', 'בינונית', 'קשה'][q.difficulty - 1]}
+          </span>
           {topicLabel && <span class="qtopic muted">{topicLabel}</span>}
         </div>
         <h2 id={`q-${q.id}`} class="qprompt">
@@ -225,7 +228,7 @@ function Feedback({ q, answer, correct }: { q: ClientQuestion; answer?: Answer; 
         {q.type === 'order' && answer?.kind === 'order' && !correct && (
           <span class="muted">
             {' '}
-            {linesInPlace(q, answer.lines)} מתוך {answer.lines.length} השורות במקום הנכון.
+            {linesInPlace(q, answer.lines)} מתוך {answer.lines.length} השורות כבר בסדר הנכון. את השורות שמסומנות ב-✗ צריך להזיז.
           </span>
         )}
       </p>

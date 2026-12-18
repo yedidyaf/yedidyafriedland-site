@@ -52,7 +52,7 @@ export default function SettingsApp() {
   const applyImport = (how: 'merge' | 'replace') => {
     if (!pending) return;
     const cur = load();
-    const next = how === 'merge' ? mergeStates(cur, pending) : { ...pending, settings: cur.settings, activeExam: null };
+    const next = how === 'merge' ? mergeStates(cur, pending) : { ...pending, settings: cur.settings, openExams: [] };
     replaceAll(next);
     setPending(null);
     setMsg({ kind: 'ok', text: how === 'merge' ? 'הגיבוי מוזג עם הנתונים הקיימים.' : 'הנתונים הוחלפו בנתוני הגיבוי.' });

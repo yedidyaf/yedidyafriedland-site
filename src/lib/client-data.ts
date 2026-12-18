@@ -17,6 +17,15 @@ function getJson<T>(path: string): Promise<T> {
 }
 
 export const fetchIndex = (lang: string) => getJson<LanguageIndex>(`/data/${lang}/index.json`);
+export interface ClassData {
+  id: string;
+  lang: string;
+  /** "chapter/topic", in teaching order */
+  topics: string[];
+  /** concept ids the class hasn't learned */
+  exclude: string[];
+}
+export const fetchClass = (id: string) => getJson<ClassData>(`/data/class/${id}.json`);
 export const fetchChapter = (lang: string, chapter: string) => getJson<ChapterData>(`/data/${lang}/${chapter}.json`);
 
 export async function fetchChapters(lang: string, chapters: string[]): Promise<Record<string, ClientQuestion[]>> {

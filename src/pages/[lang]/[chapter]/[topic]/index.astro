@@ -71,11 +71,15 @@ const jsonLd = [
       {typeCounts.map(([t, n], i) => <span>{i ? ', ' : ' '}{n} {QUESTION_TYPE_LABELS[t as QuestionType].he}</span>)}.
       <span class="lvl none" data-topic={`${lang.id}/${chapter.id}/${topic.id}`} style="margin-inline-start:8px">לא התחלתם</span>
     </p>
-    <div class="row-actions" style="margin:16px 0 28px">
+    <div class="row-actions" style="margin:16px 0 8px">
       <a class="btn lg" href={startUrl(10)}>תרגול: 10 שאלות</a>
       <a class="btn secondary" href={startUrl(topic.questions.length)}>כל {topic.questions.length} השאלות</a>
       <a class="btn ghost" href={startUrl(10, 'end')}>מבחן עם הסברים בסוף</a>
     </div>
+    <p class="muted small start-help">
+      <strong>תרגול</strong> ו<strong>כל השאלות</strong>: בודקים כל שאלה מיד ורואים הסבר. <strong>מבחן</strong>: עונים על 10 שאלות
+      ברצף, ואת הציון וההסברים רואים רק בסוף, כמו במבחן אמיתי.
+    </p>
 
     <h2>שאלות לדוגמה</h2>
     <p class="muted">כך נראות השאלות בנושא. ענו, וההסבר יופיע מיד. התשובות כאן לא נספרות בהתקדמות.</p>
@@ -91,6 +95,9 @@ const jsonLd = [
     </nav>
   </div>
 </Base>
+<style>
+  .start-help { margin: 0 0 28px; max-width: 46em; }
+</style>
 <script>
   import { load } from '../../../../lib/storage';
   import { level, mastery, LEVEL_LABEL } from '../../../../lib/scoring';

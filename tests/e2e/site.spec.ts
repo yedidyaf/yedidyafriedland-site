@@ -3,6 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 /** Answers the current question with *some* answer, whatever its type. */
 async function answerSomething(page: Page) {
   const card = page.locator('.qcard').first();
+  // wait until the question body is drawn, whatever its type
+  await card.locator('.order-list, .chip, .opt, .code .ln').first().waitFor();
   if (await card.locator('.order-list').count()) {
     await card.locator('.order-list .mv').nth(1).click();
   } else if (await card.locator('.chip').count()) {
@@ -70,10 +72,14 @@ test('class page: current topic first, review set uses only learned topics', asy
   // later topics of the language are not on the page
   await expect(page.getByText('מחלקות ואובייקטים')).toHaveCount(0);
   const review = page.getByRole('link', { name: /סט חזרה/ });
-  const topics = new URL((await review.getAttribute('href'))!, page.url()).searchParams.get('topics');
-  expect(topics).toContain('control-flow/loops');
-  expect(topics).not.toContain('oop/');
-  expect(new URL((await review.getAttribute('href'))!, page.url()).searchParams.get('skip')).toContain('do-while');
+  const params = new URL((await review.getAttribute('href'))!, page.url()).searchParams;
+  expect(params.get('class')).toBe('yod');
+  expect(params.get('topics')).toBeNull();
+  // the class data behind the short link holds the learned topics and what to leave out
+  const cls = await (await page.request.get('/data/class/yod.json')).json();
+  expect(cls.topics).toContain('control-flow/loops');
+  expect(cls.topics.some((t: string) => t.startsWith('oop/'))).toBe(false);
+  expect(cls.exclude).toContain('do-while');
   await review.click();
   await expect(page.locator('.qcard')).toBeVisible();
   await expect(page.locator('h1, .exam-title').first()).toContainText('Topic Review');
@@ -118,7 +124,22 @@ test('an open exam survives a reload', async ({ page }) => {
   await answerSomething(page);
   await page.reload();
   await expect(page.locator('.palette button.done')).toHaveCount(1);
-  await expect(page).toHaveURL(/\/exam\/$/);
+  await expect(page).toHaveURL(/\/exam\/\?resume=/);
+});
+
+test('several exams stay open at once, and the same link offers to continue', async ({ page }) => {
+  await page.goto('/exam/?lang=python&mode=simulation');
+  await answerSomething(page);
+  await page.goto('/exam/?lang=csharp&mode=topic&chapter=basics&topic=variables');
+  await answerSomething(page);
+  await page.goto('/exam/');
+  await expect(page.locator('.open-list li')).toHaveCount(2);
+  await page.goto('/exam/?lang=python&mode=simulation');
+  await expect(page.locator('h1', { hasText: 'כבר התחלתם את המבחן הזה' })).toBeVisible();
+  await page.locator('button', { hasText: 'להמשיך מאיפה שעצרתי' }).click();
+  await expect(page.locator('.palette button.done')).toHaveCount(1);
+  await page.goto('/progress/');
+  await expect(page.locator('.open-list li')).toHaveCount(2);
 });
 
 test('practice started from a class page leads back to the class', async ({ page }) => {

@@ -1,4 +1,5 @@
 ---
+import { href } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import { inline } from '../../lib/text';
 
@@ -6,9 +7,9 @@ const groups: { title: string; terms: [string, string, string][] }[] = [
   {
     title: 'יסודות - Basics',
     terms: [
-      ['משתנה', 'Variable', 'שם שמצביע על ערך בזיכרון. בפייתון המשתנה הוא תווית לאובייקט, וב-C# יש לו טיפוס קבוע.'],
-      ['טיפוס נתונים', 'Data Type', 'סוג הערך וקבוצת הפעולות המותרות עליו, למשל `int`, `str`, `bool`.'],
-      ['המרת טיפוסים', 'Type Conversion / Casting', 'הפיכת ערך מטיפוס אחד לאחר, למשל `int("5")` או `(double)x`.'],
+      ['משתנה', 'Variable', 'שם שמצביע על ערך בזיכרון. ב-C# יש למשתנה טיפוס קבוע. בפייתון המשתנה הוא תווית לאובייקט.'],
+      ['טיפוס נתונים', 'Data Type', 'סוג הערך וקבוצת הפעולות המותרות עליו. ב-C#: `int`, `double`, `string`, `bool`. בפייתון: `int`, `float`, `str`, `bool`.'],
+      ['המרת טיפוסים', 'Type Conversion / Casting', 'הפיכת ערך מטיפוס אחד לאחר. ב-C#: `int.Parse("5")` או `(double)x`. בפייתון: `int("5")`.'],
       ['אופרטור', 'Operator', 'סימן שמבצע פעולה על ערכים: חשבון, השוואה או לוגיקה.'],
       ['ביטוי', 'Expression', 'צירוף של ערכים ואופרטורים שמחושב לערך אחד.'],
       ['אובייקט בלתי ניתן לשינוי', 'Immutable', 'אובייקט שאי אפשר לשנות אחרי שנוצר, כמו מחרוזת. כל "שינוי" יוצר אובייקט חדש.'],
@@ -30,7 +31,7 @@ const groups: { title: string; terms: [string, string, string][] }[] = [
       ['פרמטר וארגומנט', 'Parameter / Argument', 'פרמטר הוא השם בהגדרת הפונקציה, וארגומנט הוא הערך שמעבירים בקריאה.'],
       ['טווח הכרה', 'Scope', 'האזור בקוד שבו שם של משתנה מוכר.'],
       ['רקורסיה', 'Recursion', 'פונקציה שקוראת לעצמה. חייב להיות לה מקרה בסיס שעוצר את הקריאות.'],
-      ['ביטוי למבדא', 'Lambda Expression', 'פונקציה קצרה בלי שם, למשל `lambda x: x * 2` או `x => x * 2`.'],
+      ['ביטוי למבדא', 'Lambda Expression', 'פונקציה קצרה בלי שם. ב-C#: `x => x * 2`. בפייתון: `lambda x: x * 2`.'],
       ['תופעת לוואי', 'Side Effect', 'שינוי שפונקציה עושה מחוץ לעצמה, כמו כתיבה למשתנה גלובלי או להדפסה.'],
     ],
   },
@@ -51,8 +52,8 @@ const groups: { title: string; terms: [string, string, string][] }[] = [
     title: 'חריגות - Exceptions',
     terms: [
       ['חריגה', 'Exception', 'אירוע שגיאה שעוצר את הזרימה הרגילה עד שמישהו תופס אותו.'],
-      ['תפיסת חריגה', 'try / except / catch', 'עטיפת קוד כדי לטפל בשגיאות צפויות במקום שהתוכנית תקרוס.'],
-      ['ניהול משאבים', 'Context Manager / using', 'מנגנון שמבטיח שחרור משאב (קובץ, חיבור) גם כשנזרקת חריגה.'],
+      ['תפיסת חריגה', 'try / catch, try / except', 'עטיפת קוד כדי לטפל בשגיאות צפויות במקום שהתוכנית תקרוס. ב-C#: `try` / `catch`. בפייתון: `try` / `except`.'],
+      ['ניהול משאבים', 'using / Context Manager', 'מנגנון שמבטיח שחרור משאב (קובץ, חיבור) גם כשנזרקת חריגה. ב-C#: `using`. בפייתון: `with`.'],
     ],
   },
   {
@@ -82,15 +83,21 @@ const groups: { title: string; terms: [string, string, string][] }[] = [
 ---
 <Base title="מילון מונחים - Glossary" description="מילון מונחי תכנות בעברית ובאנגלית: OOP, קוד נקי, ארכיטקטורה, פונקציות וחריגות, עם הסבר קצר לכל מונח.">
   <div class="container prose">
-    <h1 style="margin-top:24px">מילון מונחים - Glossary</h1>
-    <p class="lead muted">המונחים שמופיעים בשאלות ובהסברים, בעברית ובאנגלית.</p>
+    <nav class="breadcrumbs" aria-label="פירורי לחם"><a href={href('/')}>בית</a> / <span>מילון מונחים</span></nav>
+    <h1>מילון מונחים - Glossary</h1>
+    <p class="lead muted">המונחים שמופיעים בשאלות ובהסברים, בעברית ובאנגלית. כשהשפות שונות, מופיעה דוגמה ב-C# ודוגמה בפייתון.</p>
+    <label class="gl-search">
+      <span>חיפוש מונח</span>
+      <input type="search" id="gl-q" placeholder="למשל: לולאה, Loop, רקורסיה" autocomplete="off" />
+    </label>
+    <p class="muted small" id="gl-none" hidden>לא נמצא מונח כזה.</p>
     {groups.map((g) => (
-      <section>
+      <section class="gl-group">
         <h2>{g.title}</h2>
         <dl class="glossary">
           {g.terms.map(([he, en, def]) => (
             <>
-              <dt>{he} <span class="en">- <span dir="ltr">{en}</span></span></dt>
+              <dt data-term={`${he} ${en} ${def}`.toLowerCase()}>{he} <span class="en">- <span dir="ltr">{en}</span></span></dt>
               <dd set:html={inline(def)} />
             </>
           ))}
@@ -99,3 +106,30 @@ const groups: { title: string; terms: [string, string, string][] }[] = [
     ))}
   </div>
 </Base>
+<script>
+  // filters the terms as you type, in Hebrew or English, and hides groups left empty
+  const q = document.getElementById('gl-q') as HTMLInputElement;
+  const none = document.getElementById('gl-none')!;
+  q.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll<HTMLElement>('.gl-group').forEach((g) => {
+      let any = false;
+      g.querySelectorAll<HTMLElement>('dt').forEach((dt) => {
+        const hit = !v || dt.dataset.term!.includes(v);
+        dt.hidden = !hit;
+        (dt.nextElementSibling as HTMLElement).hidden = !hit;
+        if (hit) {
+          any = true;
+          shown++;
+        }
+      });
+      g.hidden = !any;
+    });
+    none.hidden = shown > 0;
+  });
+</script>
+<style>
+  .gl-search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0 16px; }
+  .gl-search input { font: inherit; padding: 6px 12px; min-width: min(100%, 22em); border: 1.5px solid var(--text); background: var(--surface); color: var(--text); }
+</style>

@@ -6,7 +6,9 @@
 import type { Answer } from './scoring';
 
 export const STORAGE_KEY = 'yf.progress.v1';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+/** How many unfinished exams are kept; starting one more drops the one touched longest ago. */
+export const MAX_OPEN_EXAMS = 5;
 export const MAX_FULL_EXAMS = 100;
 
 export interface QuestionStat {
@@ -55,6 +57,10 @@ export interface ActiveExam {
   passScore?: number;
   /** the class page the exam was started from (e.g. "yod"), for the way back */
   classId?: string;
+  /** what was asked for (mode, topic, class...), so the same link finds its open exam again */
+  key?: string;
+  /** last time it was answered or opened, ISO; the least recent one goes first when over the limit */
+  touchedAt?: string;
 }
 
 export interface Settings {
@@ -70,7 +76,8 @@ export interface State {
   /** key: `${lang}/${chapter}/${topic}` -> recent results, 1 correct / 0 wrong, newest last */
   topics: Record<string, number[]>;
   exams: ExamSummary[];
-  activeExam: ActiveExam | null;
+  /** unfinished exams, several at once (schema 2; schema 1 had a single `activeExam`) */
+  openExams: ActiveExam[];
   backupReminderAt?: number; // exams count when last reminded
 }
 
@@ -84,7 +91,7 @@ export function emptyState(): State {
     questions: {},
     topics: {},
     exams: [],
-    activeExam: null,
+    openExams: [],
   };
 }
 
@@ -116,7 +123,12 @@ export function migrate(raw: unknown): State {
     questions: r.questions && typeof r.questions === 'object' ? r.questions : {},
     topics: r.topics && typeof r.topics === 'object' ? r.topics : {},
     exams: Array.isArray(r.exams) ? r.exams : [],
-    activeExam: r.activeExam ?? null,
+    // schema 1 kept one open exam in `activeExam`; schema 2 keeps a list
+    openExams: Array.isArray(r.openExams)
+      ? r.openExams
+      : (r as { activeExam?: ActiveExam | null }).activeExam
+        ? [(r as { activeExam: ActiveExam }).activeExam]
+        : [],
     backupReminderAt: r.backupReminderAt,
   };
 }
@@ -221,7 +233,7 @@ export function checksum(s: string): string {
 }
 
 export function makeExport(state: State): ExportFile {
-  const data = { ...state, activeExam: null };
+  const data = { ...state, openExams: [] };
   return { app: 'yedidyafriedland', exportedAt: new Date().toISOString(), checksum: checksum(JSON.stringify(data)), data };
 }
 
@@ -276,4 +288,22 @@ export function clearAll() {
     } catch {}
   }
   listeners.forEach((l) => l(memory!));
+}
+
+/** Adds or replaces an open exam, stamps it, and keeps at most MAX_OPEN_EXAMS (drops the least recently touched). */
+export function putOpenExam(state: State, ex: ActiveExam, now = new Date()): void {
+  const stamped = { ...ex, touchedAt: now.toISOString() };
+  const rest = state.openExams.filter((e) => e.id !== ex.id);
+  rest.push(stamped);
+  rest.sort((a, b) => (a.touchedAt ?? a.startedAt).localeCompare(b.touchedAt ?? b.startedAt));
+  state.openExams = rest.slice(-MAX_OPEN_EXAMS);
+}
+
+export function dropOpenExam(state: State, id: string): void {
+  state.openExams = state.openExams.filter((e) => e.id !== id);
+}
+
+/** Open exams, the most recently touched first. */
+export function openExamsNewestFirst(state: State): ActiveExam[] {
+  return [...state.openExams].sort((a, b) => (b.touchedAt ?? b.startedAt).localeCompare(a.touchedAt ?? a.startedAt));
 }

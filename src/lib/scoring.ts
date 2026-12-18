@@ -61,18 +61,41 @@ export function acceptedOrders(code: string, anyOrder: OrderUnit[][] = []): stri
   return out;
 }
 
-/** Per position of an `order` answer: does it hold the right line (against the closest correct order)? */
+/**
+ * Per position of an `order` answer: is this line already in the right order relative to the others?
+ * The marked lines are a longest common subsequence with the closest correct order, so one line moved
+ * out of place marks only that line, not every line after it. All marked = the answer is right.
+ */
 export function orderMarks(code: string, arranged: number[], anyOrder?: OrderUnit[][]): boolean[] {
   const lines = orderLines(code);
   const got = arranged.map((i) => lines[i]);
   let best: boolean[] = [];
   let bestN = -1;
   for (const ok of acceptedOrders(code, anyOrder)) {
-    const marks = ok.map((l, i) => l === got[i]);
+    const marks = lcsMarks(got, ok);
     const n = marks.filter(Boolean).length;
     if (n > bestN) [best, bestN] = [marks, n];
   }
   return best;
+}
+
+/** Marks the positions of `a` that belong to a longest common subsequence of `a` and `b`. */
+function lcsMarks(a: string[], b: string[]): boolean[] {
+  const n = a.length;
+  const m = b.length;
+  const t: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--) t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+  const marks = new Array(n).fill(false);
+  for (let i = 0, j = 0; i < n && j < m; ) {
+    if (a[i] === b[j]) {
+      marks[i] = true;
+      i++;
+      j++;
+    } else if (t[i + 1][j] >= t[i][j + 1]) i++;
+    else j++;
+  }
+  return marks;
 }
 
 /** Is this arrangement a correct program? */

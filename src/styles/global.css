@@ -332,6 +332,10 @@ details.sample summary { cursor: pointer; font-weight: 600; color: var(--text); 
 .diff { display: inline-flex; gap: 3px; }
 .diff i { width: 8px; height: 8px; border: 1.5px solid var(--text); display: inline-block; transform: rotate(45deg); }
 .diff i.on { background: var(--text); }
+.diff-word { margin-inline-start: -2px; }
+/* a sample question's buttons are the bottom strip of its card, not a loose line under it */
+.sample-actions { margin: 0; padding: 10px 20px; background: var(--surface); border: 1px solid var(--border); border-top: 1px dashed var(--border); }
+.check-hint { align-self: center; }
 .qprompt { font-family: var(--serif); font-size: 1.35rem; font-weight: 500; margin: 0; line-height: 1.5; }
 .requirement { background: var(--surface-2); border-inline-start: 3px solid var(--pen); padding: 12px 16px; margin-bottom: 16px; }
 .qcard > .code { margin-bottom: 18px; }
@@ -361,6 +365,8 @@ details.sample summary { cursor: pointer; font-weight: 600; color: var(--text); 
 .opt.right .letter { border: 2.5px solid var(--success); color: var(--success); }
 .opt .otext { flex: 1; min-width: 0; padding-top: 4px; }
 .opt .mark { font-weight: 700; font-size: 1.2rem; padding-top: 2px; }
+/* an output answer sits next to its letter (not across the card), still written left to right */
+.opt pre.out { display: inline-block; max-width: 100%; vertical-align: top; }
 .opt.right .mark { color: var(--success); }
 .opt.wrong .mark { color: var(--pen); }
 .tf .opt { justify-content: center; font-weight: 700; border: 2px solid var(--text); }
@@ -448,6 +454,8 @@ details.sample summary { cursor: pointer; font-weight: 600; color: var(--text); 
 .exam-msg { margin-top: 32px; }
 .exam-msg-title { font-size: 1.35rem; margin: 0 0 .6em; }
 .row-actions.center { justify-content: center; }
+.open-list { list-style: none; margin: 0; padding: 0; }
+.open-list li { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); }
 .exam-title { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; margin: 0; }
 /* the timer is a rubber stamp */
 .timer { font-family: var(--mono); font-weight: 500; font-size: 1.15rem; padding: 4px 12px; border: 2px solid var(--pen); color: var(--pen); transform: rotate(-2deg); display: inline-block; direction: ltr; }
@@ -480,7 +488,20 @@ details.sample summary { cursor: pointer; font-weight: 600; color: var(--text); 
 .score.pass { color: var(--success); }
 .score.fail { color: var(--pen); }
 .result-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
-.review-list { display: grid; gap: 18px; margin-top: 16px; }
+.review-list { display: grid; gap: 8px; margin-top: 16px; }
+.review-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 8px; }
+.review-top h2 { margin: 0; }
+.review-item > summary { display: flex; gap: 10px; align-items: baseline; cursor: pointer; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-inline-start: 3px solid var(--border); list-style: none; }
+.review-item > summary::-webkit-details-marker { display: none; }
+.review-item.bad > summary { border-inline-start-color: var(--pen); }
+.review-item.ok > summary { border-inline-start-color: var(--success); }
+.review-item > summary .mark { font-weight: 700; flex: none; }
+.review-item.bad > summary .mark { color: var(--pen); }
+.review-item.ok > summary .mark { color: var(--success); }
+.review-item > summary .rnum { flex: none; font-weight: 700; }
+.review-item > summary .rprompt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.review-item[open] > summary { border-bottom: 0; }
+.review-item[open] > summary .rprompt { visibility: hidden; }
 .cta { background: var(--surface); border: 2px solid var(--text); box-shadow: var(--shadow-ink); }
 
 /* ---------- small utilities ---------- */

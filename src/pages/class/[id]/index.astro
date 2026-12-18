@@ -13,12 +13,11 @@ const current = cls.topics.at(-1)!;
 // earlier topics, most recent first
 const earlier = cls.topics.slice(0, -1).reverse();
 const total = cls.topics.reduce((n, t) => n + t.questionCount, 0);
-// questions that use what the class has not learned yet are left out
-const skip = cls.exclude?.length ? `&skip=${cls.exclude.join(',')}` : '';
+// the exam reads the class's topics and the concepts it hasn't learned from /data/class/<id>.json,
+// so the links only name the class (short enough to share in a class group)
 const topicUrl = (t: (typeof cls.topics)[number], count: number, feedback = 'instant') =>
-  href(`/exam/?lang=${cls.lang}&mode=topic&chapter=${t.chapter}&topic=${t.topic}&count=${count}&feedback=${feedback}${skip}&class=${cls.id}`);
-const refs = cls.topics.map((t) => `${t.chapter}/${t.topic}`).join(',');
-const reviewUrl = (count: number, feedback = 'instant') => href(`/exam/?lang=${cls.lang}&mode=mixed&topics=${refs}&count=${count}&feedback=${feedback}${skip}&class=${cls.id}`);
+  href(`/exam/?class=${cls.id}&lang=${cls.lang}&mode=topic&chapter=${t.chapter}&topic=${t.topic}&count=${count}&feedback=${feedback}`);
+const reviewUrl = (count: number, feedback = 'instant') => href(`/exam/?class=${cls.id}&lang=${cls.lang}&mode=mixed&count=${count}&feedback=${feedback}`);
 const pageTitle = `${bilingual(cls.title_he, cls.title_en)} - תרגול ${cls.langTitle_en}`;
 const updated = cls.updated.split('-').reverse().join('.');
 ---
@@ -54,6 +53,7 @@ const updated = cls.updated.split('-').reverse().join('.');
     {earlier.length > 0 && (
       <section aria-labelledby="done-title">
         <h2 id="done-title">נושאים שכבר למדנו - Learned Topics</h2>
+        <p class="muted done-order">מהנושא האחרון שלמדנו ועד הראשון.</p>
         <ol class="toc ruled-toc">
           {earlier.map((t) => (
             <li>
@@ -100,6 +100,9 @@ const updated = cls.updated.split('-').reverse().join('.');
   .ruled-toc > li { padding: 0 0 var(--ln); border: 0; box-shadow: inset 0 -1px 0 var(--border); }
   .ruled-toc > li:first-child { box-shadow: inset 0 2px 0 var(--text), inset 0 -1px 0 var(--border); }
   .ruled-toc .toc-head h3 { margin: 0; line-height: var(--ln); font-size: 1.2rem; }
-  .ruled-toc .toc-desc { margin: 0; }
+  /* no chapter numbers here, so description and buttons line up with the title */
+  .ruled-toc .toc-desc { margin: 0; padding-inline-start: 0; }
+  .ruled-toc .toc-row { padding-inline-start: 0; }
+  .done-order { margin: 0; }
   .ruled-toc .toc-row { margin-top: 0; gap: var(--ln) 14px; line-height: var(--ln); }
 </style>

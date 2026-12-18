@@ -25,7 +25,7 @@ export default function SampleQuestion({ q, number }: { q: ClientQuestion; numbe
     <div class="sample-q">
       <QuestionCard q={q} answer={answer} onAnswer={onAnswer} order={order} mode={done ? 'feedback' : 'answer'} number={number} />
       {!done && (
-        <div class="row-actions" style="margin-top:10px">
+        <div class="row-actions sample-actions">
           {!autoCheck && (
             <button class="btn sm" disabled={!isComplete(q, answer)} onClick={() => setDone(true)}>
               בדיקה
@@ -37,9 +37,9 @@ export default function SampleQuestion({ q, number }: { q: ClientQuestion; numbe
         </div>
       )}
       {done && (
+        <div class="row-actions sample-actions">
         <button
           class="btn sm ghost"
-          style="margin-top:10px"
           onClick={() => {
             setAnswer(undefined);
             setDone(false);
@@ -47,6 +47,7 @@ export default function SampleQuestion({ q, number }: { q: ClientQuestion; numbe
         >
           לנסות שוב
         </button>
+        </div>
       )}
     </div>
   );

@@ -11,11 +11,11 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import QuestionCard from './QuestionCard';
-import { fetchChapters, fetchIndex, topicTitle } from '../lib/client-data';
+import { fetchChapters, fetchClass, fetchIndex, topicTitle } from '../lib/client-data';
 import { createExam, grade, mistakes, pickQuestions, pickSimulation, rng, timeLeft } from '../lib/exam';
 import { isComplete, isCorrect, type Answer } from '../lib/scoring';
-import { load, pushExam, recordAnswer, storageAvailable, update, type ActiveExam, type ExamMode, type ExamSummary } from '../lib/storage';
-import { bilingual, bidi, plain } from '../lib/text';
+import { dropOpenExam, load, openExamsNewestFirst, pushExam, putOpenExam, recordAnswer, storageAvailable, update, type ActiveExam, type ExamMode, type ExamSummary } from '../lib/storage';
+import { bilingual, bidi, inline, plain } from '../lib/text';
 import { href } from '../lib/url';
 import { trackExamView, trackQuestionType } from '../lib/analytics';
 import type { ClientQuestion, LanguageIndex } from '../lib/types';
@@ -25,6 +25,7 @@ type Phase =
   | { kind: 'error'; message: string }
   | { kind: 'empty'; message: string; lang?: string }
   | { kind: 'conflict'; pending: ActiveExam; existing: ActiveExam }
+  | { kind: 'pick'; open: ActiveExam[] }
   | { kind: 'running' }
   | { kind: 'results'; summary: ExamSummary };
 
@@ -70,8 +71,14 @@ async function buildFromParams(p: URLSearchParams): Promise<{ exam: ActiveExam; 
   const index = await fetchIndex(lang);
   const chapterId = p.get('chapter') ?? '';
   const topicId = p.get('topic') ?? '';
+  // started from a class page: remember it, so the exam and its results lead back there. The class
+  // also gives its topics (for a mixed review) and the concepts it hasn't learned, so its links stay short.
+  const cls = p.get('class') ?? '';
+  const classId = /^[a-z0-9-]+$/.test(cls) ? cls : undefined;
+  const classData = classId ? await fetchClass(classId).catch(() => undefined) : undefined;
   // mixed practice over chosen topics ("chapter/topic"), used by class pages
-  const topicRefs = mode === 'mixed' ? (p.get('topics') ?? '').split(',').filter((r) => /^[a-z0-9-]+\/[a-z0-9-]+$/.test(r)) : [];
+  const topicsParam = p.get('topics') ?? (mode === 'mixed' && classData ? classData.topics.join(',') : '');
+  const topicRefs = mode === 'mixed' ? topicsParam.split(',').filter((r) => /^[a-z0-9-]+\/[a-z0-9-]+$/.test(r)) : [];
   const chapterIds =
     mode === 'topic' || mode === 'chapter'
       ? [chapterId]
@@ -81,7 +88,7 @@ async function buildFromParams(p: URLSearchParams): Promise<{ exam: ActiveExam; 
         ? [...(p.get('chapters') ?? '').split(','), ...p.getAll('ch')].filter(Boolean)
         : index.chapters.map((c) => c.id);
   const loaded = await loadQuestions(lang, chapterIds);
-  const skip = new Set((p.get('skip') ?? '').split(',').filter(Boolean));
+  const skip = new Set([...(p.get('skip') ?? '').split(','), ...(classData?.exclude ?? [])].filter(Boolean));
   const all = Object.values(loaded.byId).filter((q) => !q.concepts?.some((c) => skip.has(c)));
   const state = load();
   const seed = Date.now();
@@ -139,16 +146,30 @@ async function buildFromParams(p: URLSearchParams): Promise<{ exam: ActiveExam; 
     }
   }
   if (!questions.length) return { empty: 'לא נמצאו שאלות עבור הבחירה הזאת.', lang };
-  // started from a class page: remember it, so the exam and its results lead back there
-  const cls = p.get('class') ?? '';
-  const classId = /^[a-z0-9-]+$/.test(cls) ? cls : undefined;
-  const exam = createExam({ mode, lang, title, questions, feedback, timeLimitSec, passScore, classId, seed });
+  const exam = { ...createExam({ mode, lang, title, questions, feedback, timeLimitSec, passScore, classId, seed }), key: examKey(p) };
   return { exam, loaded };
 }
 
+/** What a link asks for, without what changes between visits: the same link gives the same key. */
+export function examKey(p: URLSearchParams): string {
+  const keep = ['lang', 'mode', 'chapter', 'topic', 'topics', 'chapters', 'ch', 'count', 'feedback', 'skip', 'class'];
+  return keep
+    .flatMap((k) => p.getAll(k).map((v) => `${k}=${v}`))
+    .sort()
+    .join('&');
+}
+
+const answeredIn = (ex: ActiveExam) => Object.keys(ex.answers).length;
+
 export default function ExamApp() {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
-  const [exam, setExam] = useState<ActiveExam | null>(null);
+  const [exam, setExamState] = useState<ActiveExam | null>(null);
+  // the latest exam, read synchronously: a click right before leaving the page must still be saved
+  const examRef = useRef<ActiveExam | null>(null);
+  const setExam = (ex: ActiveExam | null) => {
+    examRef.current = ex;
+    setExamState(ex);
+  };
   const [data, setData] = useState<Loaded | null>(null);
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -169,11 +190,19 @@ export default function ExamApp() {
           trackExamView(summary.lang, 'results');
           return setPhase({ kind: 'results', summary });
         }
-        const existing = state.activeExam;
+        const resumeId = p.get('resume');
+        if (resumeId) {
+          const ex = state.openExams.find((e) => e.id === resumeId);
+          if (!ex) return setPhase({ kind: 'empty', message: 'המבחן הזה כבר הסתיים או נמחק. בחרו נושא לתרגול בדף הכיתה שלכם או בעמוד השפה.' });
+          trackExamView(ex.lang, 'resume');
+          return resume(ex);
+        }
         if (!p.get('mode')) {
-          if (!existing) return setPhase({ kind: 'empty', message: 'אין מבחן פתוח כרגע. בחרו נושא לתרגול בדף הכיתה שלכם או בעמוד השפה.' });
-          trackExamView(existing.lang, 'resume');
-          return resume(existing);
+          const open = openExamsNewestFirst(state);
+          if (!open.length) return setPhase({ kind: 'empty', message: 'אין מבחן פתוח כרגע. בחרו נושא לתרגול בדף הכיתה שלכם או בעמוד השפה.' });
+          if (open.length > 1) return setPhase({ kind: 'pick', open });
+          trackExamView(open[0].lang, 'resume');
+          return resume(open[0]);
         }
         const built = await buildFromParams(p);
         if ('empty' in built) return setPhase({ kind: 'empty', message: built.empty, lang: built.lang });
@@ -185,9 +214,11 @@ export default function ExamApp() {
           mode === 'topic' || mode === 'chapter' ? p.get('chapter') ?? undefined : undefined,
           mode === 'topic' ? p.get('topic') ?? undefined : undefined,
         );
-        if (existing && existing.questionIds.some((id) => !(existing.answers[id] === undefined))) {
-          return setPhase({ kind: 'conflict', pending: built.exam, existing });
-        }
+        // the same link was opened before and that exam isn't finished: continue it or start over
+        const existing = state.openExams.find((e) => e.key === built.exam.key && answeredIn(e) > 0);
+        if (existing) return setPhase({ kind: 'conflict', pending: built.exam, existing });
+        // an earlier visit to the same link with nothing answered isn't worth keeping
+        update((s) => (s.openExams = s.openExams.filter((e) => e.key !== built.exam.key)));
         start(built.exam);
       } catch (e) {
         console.error(e);
@@ -201,7 +232,7 @@ export default function ExamApp() {
     // drop questions that no longer exist (content changed since the exam began)
     const ids = ex.questionIds.filter((id) => loaded.byId[id]);
     if (!ids.length) {
-      update((s) => (s.activeExam = null));
+      update((s) => dropOpenExam(s, ex.id));
       return setPhase({ kind: 'empty', message: 'המבחן הפתוח כבר לא תקף. התחילו מבחן חדש.' });
     }
     const fixed = { ...ex, questionIds: ids, current: Math.min(ex.current, ids.length - 1) };
@@ -211,24 +242,23 @@ export default function ExamApp() {
 
   function start(ex: ActiveExam) {
     update((s) => {
-      s.activeExam = ex;
+      putOpenExam(s, ex);
       s.settings.lastLanguage = ex.lang;
     });
-    // clean the URL so a reload resumes instead of building a new exam
-    history.replaceState(null, '', location.pathname);
+    // point the URL at this exam, so a reload resumes it instead of building a new one
+    history.replaceState(null, '', `${location.pathname}?resume=${ex.id}`);
     setExam(ex);
     setPhase({ kind: 'running' });
   }
 
   /** Persist and re-render a change to the active exam. */
   function change(fn: (ex: ActiveExam) => void) {
-    setExam((prev) => {
-      if (!prev) return prev;
-      const next = structuredClone(prev);
-      fn(next);
-      update((s) => (s.activeExam = next));
-      return next;
-    });
+    const prev = examRef.current;
+    if (!prev) return;
+    const next = structuredClone(prev);
+    fn(next);
+    update((s) => putOpenExam(s, next));
+    setExam(next);
   }
 
   // ---------- timer ----------
@@ -256,7 +286,7 @@ export default function ExamApp() {
         recordAnswer(s, exam.lang, q.chapter, q.topic, id, isCorrect(q, exam.answers[id]));
       }
       pushExam(s, summary);
-      s.activeExam = null;
+      dropOpenExam(s, exam.id);
     });
     setConfirmFinish(false);
     setExam(null);
@@ -264,9 +294,15 @@ export default function ExamApp() {
     window.scrollTo({ top: 0 });
   }
 
-  function discardExisting(pending: ActiveExam) {
-    update((s) => (s.activeExam = null));
+  function discardExisting(existing: ActiveExam, pending: ActiveExam) {
+    update((s) => dropOpenExam(s, existing.id));
     start(pending);
+  }
+
+  function discardOpen(id: string) {
+    update((s) => dropOpenExam(s, id));
+    const open = openExamsNewestFirst(load());
+    setPhase(open.length ? { kind: 'pick', open } : { kind: 'empty', message: 'אין מבחן פתוח כרגע. בחרו נושא לתרגול בדף הכיתה שלכם או בעמוד השפה.' });
   }
 
   // ---------- render ----------
@@ -302,23 +338,46 @@ export default function ExamApp() {
   if (phase.kind === 'conflict')
     return (
       <div class="card exam-msg">
-        <h1 class="exam-msg-title">יש לכם מבחן פתוח</h1>
+        <h1 class="exam-msg-title">כבר התחלתם את המבחן הזה</h1>
         <p>
-          התחלתם את <strong>{bidi(phase.existing.title)}</strong> ועניתם על {Object.keys(phase.existing.answers).length} מתוך{' '}
-          {phase.existing.questionIds.length} שאלות.
-        </p>
-        <p>
-          אפשר להחזיק מבחן פתוח אחד בכל פעם. אם תתחילו את <strong>{bidi(phase.pending.title)}</strong>, התשובות במבחן הפתוח יימחקו.
-          תשובות שכבר בדקתם נשארות בהתקדמות שלכם.
+          ב<strong>{bidi(phase.existing.title)}</strong> עניתם על {answeredIn(phase.existing)} מתוך {phase.existing.questionIds.length} שאלות. אפשר
+          להמשיך מאיפה שעצרתם, או להתחיל מחדש עם שאלות אחרות. תשובות שכבר בדקתם נשארות בהתקדמות שלכם בכל מקרה.
         </p>
         <div class="row-actions">
           <button class="btn" onClick={() => resume(phase.existing)}>
-            להמשיך את המבחן הפתוח
+            להמשיך מאיפה שעצרתי
           </button>
-          <button class="btn secondary" onClick={() => discardExisting(phase.pending)}>
-            למחוק אותו ולהתחיל את החדש
+          <button class="btn secondary" onClick={() => discardExisting(phase.existing, phase.pending)}>
+            להתחיל מחדש
           </button>
         </div>
+      </div>
+    );
+  if (phase.kind === 'pick')
+    return (
+      <div class="card exam-msg">
+        <h1 class="exam-msg-title">המבחנים הפתוחים שלכם</h1>
+        <p>בחרו איזה מבחן להמשיך. כל מבחן נשמר בדפדפן עד שמסיימים אותו.</p>
+        <ul class="open-list">
+          {phase.open.map((ex) => (
+            <li key={ex.id}>
+              <span>
+                <strong>{bidi(ex.title)}</strong>{' '}
+                <span class="muted small">
+                  · נענו {answeredIn(ex)} מתוך {ex.questionIds.length}
+                </span>
+              </span>
+              <span class="row-actions">
+                <a class="btn sm" href={href(`/exam/?resume=${ex.id}`)}>
+                  להמשיך
+                </a>
+                <button class="btn sm secondary" onClick={() => discardOpen(ex.id)}>
+                  למחוק
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     );
   if (phase.kind === 'results' && data) return <Results summary={phase.summary} data={data} />;
@@ -362,7 +421,10 @@ function Runner(props: {
   const instant = exam.feedback === 'instant';
   const checked = !!exam.checked[id];
   const complete = isComplete(q, answer);
-  const answeredCount = exam.questionIds.filter((x) => isComplete(data.byId[x], exam.answers[x])).length;
+  // with instant feedback a question counts once it is checked, the same as in the progress page
+  const answeredCount = exam.questionIds.filter((x) =>
+    exam.feedback === 'instant' ? exam.checked[x] : isComplete(data.byId[x], exam.answers[x]),
+  ).length;
   const isLast = exam.current === total - 1;
   const flagged = exam.flagged.includes(id);
   const topRef = useRef<HTMLDivElement>(null);
@@ -482,6 +544,7 @@ function Runner(props: {
           {flagged ? 'הסרת סימון' : 'סימון לחזרה'}
         </button>
         <span class="grow" />
+        {instant && !checked && !complete && <span class="muted small check-hint">ענו על השאלה כדי לבדוק</span>}
         {instant && !checked ? (
           <button class="btn primary-nav" disabled={!complete} onClick={check}>
             בדיקה
@@ -563,7 +626,8 @@ function Results({ summary, data }: { summary: ExamSummary; data: Loaded }) {
       if (a.ok) e.ok++;
       m.set(k, e);
     }
-    return [...m.values()].sort((a, b) => a.ok / a.n - b.ok / b.n);
+    // weakest first: lowest share right, then the most mistakes
+    return [...m.values()].sort((a, b) => a.ok / a.n - b.ok / b.n || b.n - b.ok - (a.n - a.ok));
   }, [summary.id]);
 
   const list = answers.filter((a) => data.byId[a.q] && (filter === 'all' || !a.ok));
@@ -660,7 +724,7 @@ function Results({ summary, data }: { summary: ExamSummary; data: Loaded }) {
                       {r.ok}/{r.n}
                     </td>
                     <td>
-                      <a class="small" href={href(`/exam/?lang=${summary.lang}&mode=topic&chapter=${r.chapter}&topic=${r.topic}`)}>
+                      <a class="small" href={href(`/exam/?lang=${summary.lang}&mode=topic&chapter=${r.chapter}&topic=${r.topic}${summary.classId ? `&class=${summary.classId}` : ''}`)}>
                         תרגול
                       </a>
                     </td>
@@ -673,7 +737,7 @@ function Results({ summary, data }: { summary: ExamSummary; data: Loaded }) {
       )}
 
       <section>
-        <div class="exam-top">
+        <div class="review-top">
           <h2>סקירת התשובות</h2>
           <div class="seg" role="group" aria-label="סינון">
             <button class={`btn sm secondary${filter === 'wrong' ? ' on' : ''}`} aria-pressed={filter === 'wrong'} onClick={() => setFilter('wrong')}>
@@ -686,20 +750,24 @@ function Results({ summary, data }: { summary: ExamSummary; data: Loaded }) {
         </div>
         {!answers.length && <p class="muted">הפירוט של מבחן ישן זה כבר לא נשמר.</p>}
         {answers.length > 0 && !list.length && <p class="muted">אין טעויות. כל הכבוד!</p>}
+        {list.length > 1 && <p class="muted small">לחצו על שאלה כדי לראות אותה עם ההסבר.</p>}
         <div class="review-list">
-          {list.map((a) => {
+          {list.map((a, i) => {
             const q = data.byId[a.q];
             const t = topicTitle(data.index, q.chapter, q.topic);
+            const n = answers.indexOf(a) + 1;
+            // collapsed, so a 30-question exam is a list to scan, not a very long page; the first is open
             return (
-              <QuestionCard
-                key={a.q}
-                q={q}
-                answer={a.a}
-                mode="review"
-                number={answers.indexOf(a) + 1}
-                total={answers.length}
-                topicLabel={bilingual(t.he, t.en)}
-              />
+              <details key={a.q} class={`review-item ${a.ok ? 'ok' : 'bad'}`} open={i === 0}>
+                <summary>
+                  <span class="mark" aria-label={a.ok ? 'נכון' : 'לא נכון'}>
+                    {a.ok ? '✓' : '✗'}
+                  </span>
+                  <span class="rnum">שאלה {n}</span>
+                  <span class="rprompt" dangerouslySetInnerHTML={{ __html: inline(q.prompt) }} />
+                </summary>
+                <QuestionCard q={q} answer={a.a} mode="review" number={n} total={answers.length} topicLabel={bilingual(t.he, t.en)} />
+              </details>
             );
           })}
         </div>
