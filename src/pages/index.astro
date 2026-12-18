@@ -25,7 +25,7 @@ const description = `לומדים Python ו-C# דרך מבחנים: ${total} ש�
             <span class="sheet-num" aria-hidden="true">טופס {i === 0 ? 'א׳' : 'ב׳'}</span>
             <span class="lang-name" dir="ltr">{l.title_en}</span>
             <span class="lang-he">{l.title_he}</span>
-            <span class="lang-desc">{l.description_he}</span>
+            <span class="lang-desc">{bidi(l.description_he)}</span>
             <span class="lang-meta">{l.chapters.length} פרקים · {count(l)} שאלות</span>
             <span class="go">לבחירת פרק <span aria-hidden="true">←</span></span>
           </a>

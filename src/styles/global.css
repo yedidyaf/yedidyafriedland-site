@@ -293,6 +293,14 @@ details.sample summary { cursor: pointer; font-weight: 600; color: var(--text); 
   content: ''; position: absolute; top: 0; bottom: 0; inset-inline: calc(50% - 50vw); z-index: -1; pointer-events: none;
   background: var(--bg) repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--ln) - 1px), var(--rule) calc(var(--ln) - 1px), var(--rule) var(--ln));
 }
+/* .ruled paints its own opaque paper over the body's red margin line, so it draws the line again,
+   at the same place: 28px before the container's start edge (the body line's position, wide screens only) */
+@media (min-width: 1200px) {
+  .ruled::after {
+    content: ''; position: absolute; top: 0; bottom: 0; z-index: -1; pointer-events: none;
+    inset-inline-start: -28px; width: 2px; background: var(--margin-line);
+  }
+}
 .ruled .breadcrumbs { margin: 0; padding-top: var(--ln); }
 .ruled h1 { margin: 0; line-height: calc(var(--ln) * 2); }
 .ruled .lead { margin: 0; line-height: var(--ln); }
@@ -424,18 +432,37 @@ details.sample summary { cursor: pointer; font-weight: 600; color: var(--text); 
 .verdict.no { color: var(--pen); }
 .wrongwhy { background: var(--danger-soft); border-inline-start: 3px solid var(--pen); padding: 10px 14px; margin-bottom: 10px; }
 .explain { background: var(--surface-2); border-inline-start: 3px solid var(--text); padding: 12px 16px; }
+.qid { margin: 12px 0 0; }
+.qid code { font-family: var(--mono); font-size: .85em; }
 .explain p:last-child { margin-bottom: 0; }
 .fixed { margin-top: 12px; }
 .fixed .code { margin-top: 6px; }
 
 /* ---------- exam runner ---------- */
-.exam-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 16px; }
+.exam-top { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 22px 0 8px; }
+.exam-back { color: var(--muted); }
+/* count, timer and progress stay at the top of the screen while a long question scrolls */
+.exam-status { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0 0; margin-bottom: 16px; }
+.exam-status .row-actions { justify-content: space-between; margin-bottom: 8px; }
+/* the empty state and the "open exam" choice: room under the header, like any page */
+.exam-msg { margin-top: 32px; }
+.exam-msg-title { font-size: 1.35rem; margin: 0 0 .6em; }
+.row-actions.center { justify-content: center; }
 .exam-title { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; margin: 0; }
 /* the timer is a rubber stamp */
 .timer { font-family: var(--mono); font-weight: 500; font-size: 1.15rem; padding: 4px 12px; border: 2px solid var(--pen); color: var(--pen); transform: rotate(-2deg); display: inline-block; direction: ltr; }
 .timer.low { background: var(--pen); color: var(--on-pen); }
 .exam-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 18px; }
 .exam-nav .grow { flex: 1; }
+/* phones: the main action (check / next / finish) gets its own full-width row first */
+@media (max-width: 600px) {
+  .exam-nav .primary-nav { order: -1; flex: 1 0 100%; }
+  .exam-nav .grow { display: none; }
+}
+/* touch screens have no keyboard to use the shortcuts with */
+@media (hover: none) and (pointer: coarse) {
+  .kbd-hint { display: none; }
+}
 .palette { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 4px; }
 .palette button { font: inherit; font-family: var(--mono); font-size: .82rem; width: 36px; height: 36px; border-radius: 0; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; position: relative; }
 .palette button.done { background: var(--text); border-color: var(--text); color: var(--bg); }
@@ -486,6 +513,7 @@ fieldset { border: 1px solid var(--border); padding: 12px 16px; margin: 0 0 14px
 legend { font-family: var(--serif); font-weight: 700; padding: 0 6px; }
 .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px; }
 .checks label, .radios label { display: flex; gap: 8px; align-items: center; cursor: pointer; min-height: 36px; }
+.checks input, .radios input { flex: none; }
 input[type='checkbox'], input[type='radio'] { accent-color: var(--pen); width: 18px; height: 18px; }
 .radios { display: flex; flex-wrap: wrap; gap: 16px; }
 .stat { display: flex; flex-direction: column; }

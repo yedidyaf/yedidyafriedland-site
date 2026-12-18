@@ -121,6 +121,17 @@ test('an open exam survives a reload', async ({ page }) => {
   await expect(page).toHaveURL(/\/exam\/$/);
 });
 
+test('practice started from a class page leads back to the class', async ({ page }) => {
+  await page.goto('/class/yod/');
+  await page.locator('a.btn', { hasText: 'תרגול: 10 שאלות' }).first().click();
+  await expect(page.locator('a.exam-back')).toHaveAttribute('href', /\/class\/yod\/$/);
+  await answerSomething(page);
+  await page.locator('button', { hasText: 'לסיים את המבחן עכשיו' }).click();
+  await page.locator('button', { hasText: 'כן, לסיים' }).click();
+  await expect(page.locator('.result-actions a', { hasText: 'לדף הכיתה' })).toHaveAttribute('href', /\/class\/yod\/$/);
+  await expect(page.locator('.qid code').first()).toHaveText(/^cs\./);
+});
+
 test('settings export produces a backup file', async ({ page }) => {
   await page.goto('/settings/');
   const download = page.waitForEvent('download');

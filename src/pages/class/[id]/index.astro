@@ -16,9 +16,9 @@ const total = cls.topics.reduce((n, t) => n + t.questionCount, 0);
 // questions that use what the class has not learned yet are left out
 const skip = cls.exclude?.length ? `&skip=${cls.exclude.join(',')}` : '';
 const topicUrl = (t: (typeof cls.topics)[number], count: number, feedback = 'instant') =>
-  href(`/exam/?lang=${cls.lang}&mode=topic&chapter=${t.chapter}&topic=${t.topic}&count=${count}&feedback=${feedback}${skip}`);
+  href(`/exam/?lang=${cls.lang}&mode=topic&chapter=${t.chapter}&topic=${t.topic}&count=${count}&feedback=${feedback}${skip}&class=${cls.id}`);
 const refs = cls.topics.map((t) => `${t.chapter}/${t.topic}`).join(',');
-const reviewUrl = (count: number, feedback = 'instant') => href(`/exam/?lang=${cls.lang}&mode=mixed&topics=${refs}&count=${count}&feedback=${feedback}${skip}`);
+const reviewUrl = (count: number, feedback = 'instant') => href(`/exam/?lang=${cls.lang}&mode=mixed&topics=${refs}&count=${count}&feedback=${feedback}${skip}&class=${cls.id}`);
 const pageTitle = `${bilingual(cls.title_he, cls.title_en)} - תרגול ${cls.langTitle_en}`;
 const updated = cls.updated.split('-').reverse().join('.');
 ---

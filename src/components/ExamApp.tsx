@@ -15,7 +15,7 @@ import { fetchChapters, fetchIndex, topicTitle } from '../lib/client-data';
 import { createExam, grade, mistakes, pickQuestions, pickSimulation, rng, timeLeft } from '../lib/exam';
 import { isComplete, isCorrect, type Answer } from '../lib/scoring';
 import { load, pushExam, recordAnswer, storageAvailable, update, type ActiveExam, type ExamMode, type ExamSummary } from '../lib/storage';
-import { bilingual } from '../lib/text';
+import { bilingual, bidi, plain } from '../lib/text';
 import { href } from '../lib/url';
 import { trackExamView, trackQuestionType } from '../lib/analytics';
 import type { ClientQuestion, LanguageIndex } from '../lib/types';
@@ -139,7 +139,10 @@ async function buildFromParams(p: URLSearchParams): Promise<{ exam: ActiveExam; 
     }
   }
   if (!questions.length) return { empty: 'לא נמצאו שאלות עבור הבחירה הזאת.', lang };
-  const exam = createExam({ mode, lang, title, questions, feedback, timeLimitSec, passScore, seed });
+  // started from a class page: remember it, so the exam and its results lead back there
+  const cls = p.get('class') ?? '';
+  const classId = /^[a-z0-9-]+$/.test(cls) ? cls : undefined;
+  const exam = createExam({ mode, lang, title, questions, feedback, timeLimitSec, passScore, classId, seed });
   return { exam, loaded };
 }
 
@@ -168,7 +171,7 @@ export default function ExamApp() {
         }
         const existing = state.activeExam;
         if (!p.get('mode')) {
-          if (!existing) return setPhase({ kind: 'empty', message: 'אין מבחן פתוח כרגע. בחרו נושא או מבחן חדש מעמוד השפה.' });
+          if (!existing) return setPhase({ kind: 'empty', message: 'אין מבחן פתוח כרגע. בחרו נושא לתרגול בדף הכיתה שלכם או בעמוד השפה.' });
           trackExamView(existing.lang, 'resume');
           return resume(existing);
         }
@@ -276,27 +279,44 @@ export default function ExamApp() {
     );
   if (phase.kind === 'empty')
     return (
-      <div class="card center-pad">
+      <div class="card center-pad exam-msg">
         <p>{phase.message}</p>
-        <a class="btn" href={href(phase.lang ? `/${phase.lang}/` : '/')}>
-          {phase.lang ? 'לעמוד השפה' : 'לעמוד הבית'}
-        </a>
+        <div class="row-actions center">
+          {phase.lang ? (
+            <a class="btn" href={href(`/${phase.lang}/`)}>
+              לעמוד השפה
+            </a>
+          ) : (
+            <>
+              <a class="btn" href={href('/class/')}>
+                לדפי הכיתות
+              </a>
+              <a class="btn secondary" href={href('/')}>
+                לעמוד הבית
+              </a>
+            </>
+          )}
+        </div>
       </div>
     );
   if (phase.kind === 'conflict')
     return (
-      <div class="card">
-        <h2>יש לכם מבחן פתוח</h2>
+      <div class="card exam-msg">
+        <h1 class="exam-msg-title">יש לכם מבחן פתוח</h1>
         <p>
-          התחלתם את <strong>{phase.existing.title}</strong> ועניתם על {Object.keys(phase.existing.answers).length} מתוך{' '}
-          {phase.existing.questionIds.length} שאלות. מה לעשות?
+          התחלתם את <strong>{bidi(phase.existing.title)}</strong> ועניתם על {Object.keys(phase.existing.answers).length} מתוך{' '}
+          {phase.existing.questionIds.length} שאלות.
+        </p>
+        <p>
+          אפשר להחזיק מבחן פתוח אחד בכל פעם. אם תתחילו את <strong>{bidi(phase.pending.title)}</strong>, התשובות במבחן הפתוח יימחקו.
+          תשובות שכבר בדקתם נשארות בהתקדמות שלכם.
         </p>
         <div class="row-actions">
           <button class="btn" onClick={() => resume(phase.existing)}>
             להמשיך את המבחן הפתוח
           </button>
           <button class="btn secondary" onClick={() => discardExisting(phase.pending)}>
-            לוותר עליו ולהתחיל את החדש
+            למחוק אותו ולהתחיל את החדש
           </button>
         </div>
       </div>
@@ -410,7 +430,15 @@ function Runner(props: {
   return (
     <div class="exam" ref={topRef}>
       <div class="exam-top">
-        <h1 class="exam-title">{exam.title}</h1>
+        {exam.classId && (
+          <a class="exam-back small" href={href(`/class/${exam.classId}/`)}>
+            → לדף הכיתה
+          </a>
+        )}
+        <h1 class="exam-title">{bidi(exam.title)}</h1>
+      </div>
+      {/* stays on screen while scrolling a long question, so the timer is always in sight */}
+      <div class="exam-status">
         <div class="row-actions">
           <span class="muted">
             נענו {answeredCount} מתוך {total}
@@ -421,9 +449,9 @@ function Runner(props: {
             </span>
           )}
         </div>
-      </div>
-      <div class="progressbar" aria-hidden="true">
-        <div style={{ width: `${(100 * answeredCount) / total}%` }} />
+        <div class="progressbar" aria-hidden="true">
+          <div style={{ width: `${(100 * answeredCount) / total}%` }} />
+        </div>
       </div>
 
       {!storageAvailable() && (
@@ -455,15 +483,15 @@ function Runner(props: {
         </button>
         <span class="grow" />
         {instant && !checked ? (
-          <button class="btn" disabled={!complete} onClick={check}>
+          <button class="btn primary-nav" disabled={!complete} onClick={check}>
             בדיקה
           </button>
         ) : isLast ? (
-          <button class="btn" onClick={props.onFinish}>
+          <button class="btn primary-nav" onClick={props.onFinish}>
             סיום המבחן
           </button>
         ) : (
-          <button class="btn" onClick={() => go(exam.current + 1)}>
+          <button class="btn primary-nav" onClick={() => go(exam.current + 1)}>
             הבאה ←
           </button>
         )}
@@ -477,7 +505,9 @@ function Runner(props: {
         ))}
       </nav>
       <p class="muted small">
-        מקלדת: <kbd>1</kbd>-<kbd>6</kbd> לבחירת תשובה, <kbd>Enter</kbd> {instant ? 'לבדיקה ולמעבר' : 'למעבר'}.{' '}
+        <span class="kbd-hint">
+          מקלדת: <kbd>1</kbd>-<kbd>6</kbd> לבחירת תשובה, <kbd>Enter</kbd> {instant ? 'לבדיקה ולמעבר' : 'למעבר'}.{' '}
+        </span>
         {!isLast && (
           <button class="linkish" onClick={props.onFinish}>
             לסיים את המבחן עכשיו
@@ -542,7 +572,7 @@ function Results({ summary, data }: { summary: ExamSummary; data: Loaded }) {
     summary.mode === 'simulation' ? (pass ? 'עברתם את הסימולציה!' : 'עוד לא. ציון המעבר הוא ' + (summary.passed === undefined ? 85 : data.index.simulation.passScore)) : summary.score >= 85 ? 'מצוין!' : summary.score >= 60 ? 'בדרך הנכונה' : 'כדאי לתרגל עוד';
 
   const share = async () => {
-    const text = `קיבלתי ${summary.score} ב${summary.title} באתר ${'ידידיה פרידלנד'}`;
+    const text = `קיבלתי ${summary.score} ב${plain(summary.title)} באתר ${'ידידיה פרידלנד'}`;
     const url = location.origin + href(`/${summary.lang}/`);
     try {
       if (navigator.share) await navigator.share({ title: summary.title, text, url });
@@ -562,7 +592,7 @@ function Results({ summary, data }: { summary: ExamSummary; data: Loaded }) {
   return (
     <div class="results">
       <section class="card result-hero">
-        <p class="muted">{summary.title}</p>
+        <p class="muted">{bidi(summary.title)}</p>
         <p class={`score ${summary.mode === 'simulation' ? (pass ? 'pass' : 'fail') : summary.score >= 85 ? 'pass' : summary.score < 60 ? 'fail' : ''}`}>{summary.score}</p>
         <p class="verdict-line">
           <strong>{verdict}</strong>
@@ -572,13 +602,19 @@ function Results({ summary, data }: { summary: ExamSummary; data: Loaded }) {
         </p>
         <div class="result-actions">
           {wrongCount > 0 && (
-            <a class="btn" href={href(`/exam/?lang=${summary.lang}&mode=mistakes`)}>
+            <a class="btn" href={href(`/exam/?lang=${summary.lang}&mode=mistakes${summary.classId ? `&class=${summary.classId}` : ''}`)}>
               לתרגל את הטעויות
             </a>
           )}
-          <a class="btn secondary" href={href(`/${summary.lang}/`)}>
-            לעמוד השפה
-          </a>
+          {summary.classId ? (
+            <a class="btn secondary" href={href(`/class/${summary.classId}/`)}>
+              לדף הכיתה
+            </a>
+          ) : (
+            <a class="btn secondary" href={href(`/${summary.lang}/`)}>
+              לעמוד השפה
+            </a>
+          )}
           <a class="btn secondary" href={href('/progress/')}>
             ההתקדמות שלי
           </a>

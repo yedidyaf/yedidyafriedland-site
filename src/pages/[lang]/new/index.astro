@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import { getContent } from '../../../lib/content';
 import { href } from '../../../lib/url';
-import { bilingual } from '../../../lib/text';
+import Bi from '../../../components/Bi.astro';
 
 export function getStaticPaths() {
   return getContent().map((l) => ({ params: { lang: l.id } }));
@@ -24,7 +24,7 @@ const lang = getContent().find((l) => l.id === Astro.params.lang)!;
         </div>
         <div class="checks">
           {lang.chapters.map((c) => (
-            <label><input type="checkbox" name="ch" value={c.id} checked /> {bilingual(c.title_he, c.title_en)}</label>
+            <label><input type="checkbox" name="ch" value={c.id} checked /> <span><Bi he={c.title_he} en={c.title_en} /></span></label>
           ))}
         </div>
       </fieldset>
