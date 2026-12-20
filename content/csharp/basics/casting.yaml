@@ -367,3 +367,242 @@
     "1": "0.75 הוא חלק משעה, לא דקות. צריך לכפול ב-60."
     "2": "`(int)` חותך את 2.75 ל-2, הוא לא מעגל ל-3."
     "3": "ההמרה ל-`int` חלה על המכפלה כולה, 45, ולא רק על 0.75."
+
+- id: cs.basics.casting.032
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    int seconds = 200;
+    double minutes = seconds / 60;
+    Console.WriteLine(minutes);
+  options: ["3", "3.3333333333333335", "3.33", "שגיאת קומפילציה"]
+  answer: 0
+  explanation: "`seconds / 60` הוא חילוק של שני `int`, ולכן התוצאה היא 3 עוד לפני ההשמה. רק אחר כך 3 מומר אוטומטית ל-`double`, והחלק העשרוני כבר אבד. כדי לקבל חילוק ממשי כותבים `seconds / 60.0`."
+  optionExplanations:
+    "1": "הטיפוס של המשתנה שמקבל את התוצאה לא משנה את החילוק. החילוק כבר חושב כחילוק שלמים."
+    "2": "C# לא מעגל לשתי ספרות אחרי הנקודה. וממילא החילוק כאן שלם."
+    "3": "השמה של `int` למשתנה `double` היא המרה מרומזת חוקית."
+
+- id: cs.basics.casting.033
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int seconds = 1500;
+    double km = 4;
+    double pace = seconds / 60.0 / km;
+    Console.WriteLine(pace);
+  options: ["6.25", "6", "25", "6.0"]
+  answer: 0
+  explanation: "`60.0` הוא `double`, ולכן `seconds / 60.0` הוא חילוק ממשי: 25 דקות. אחר כך מחלקים ב-`km`, ומקבלים 6.25 דקות לקילומטר. זה הקצב של הריצה."
+  optionExplanations:
+    "1": "החילוק ממשי בזכות `60.0`, ולכן החלק העשרוני נשמר."
+    "2": "25 הוא מספר הדקות. צריך לחלק גם במרחק."
+    "3": "גם אם התוצאה הייתה שלמה, C# מדפיס `double` שלם בלי `.0`. וכאן היא בכלל לא שלמה."
+
+- id: cs.basics.casting.034
+  type: output
+  difficulty: 2
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int seconds = int.Parse(Console.ReadLine());
+    double km = double.Parse(Console.ReadLine());
+    int paceSeconds = (int)(seconds / km);
+    Console.WriteLine(paceSeconds / 60 + " " + paceSeconds % 60);
+  input: |
+    1000
+    3
+  options: ["5 33", "5 34", "333 0", "5.55 0"]
+  answer: 0
+  explanation: "`seconds / km` הוא חילוק ממשי, כי `km` הוא `double`: ‏333.33 שניות לקילומטר. `(int)` חותך ל-333. אחר כך `/ 60` נותן 5 דקות שלמות, ו-`% 60` נותן את 33 השניות שנשארו."
+  optionExplanations:
+    "1": "`(int)` חותך את 333.33 ל-333, ולא מעגל כלפי מעלה."
+    "2": "333 הוא מספר השניות כולו. צריך לפרק אותו לדקות ושניות עם `/ 60` ו-`% 60`."
+    "3": "`paceSeconds` הוא `int`, ולכן `/ 60` הוא חילוק שלמים."
+
+- id: cs.basics.casting.035
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    int students = 95;
+    int buses = (students + 49) / 50;
+    double exact = students / 50.0;
+    Console.WriteLine(buses + " " + exact);
+  options: ["2 1.9", "1 1.9", "2 1", "3 1.9"]
+  answer: 0
+  explanation: "`students / 50.0` נותן 1.9, כלומר צריך קצת יותר מאוטובוס אחד. הוספה של 49 לפני חילוק שלמים ב-50 היא דרך לעגל כלפי מעלה: ‏144 / 50 הוא 2. כך מקבלים 2 אוטובוסים, וכל התלמידים נכנסים."
+  optionExplanations:
+    "1": "זו התוצאה של `95 / 50` בלי התוספת של 49. התוספת היא שגורמת לעיגול כלפי מעלה."
+    "2": "`50.0` הוא `double`, ולכן החילוק השני ממשי."
+    "3": "‏144 / 50 הוא 2 בחילוק שלמים. השארית נזרקת."
+
+- id: cs.basics.casting.036
+  type: bug
+  difficulty: 2
+  prompt: "הקוד אמור לחלק 100 שקלים בין 3 חברים ולהדפיס כמה אגורות מקבל כל אחד, כלומר `3333`. איזו שורה צריך לתקן?"
+  code: |
+    double total = 100;
+    int friends = 3;
+    double each = total / friends;
+    int agorot = (int)each * 100;
+    Console.WriteLine(agorot);
+  answer: 4
+  fixed: |
+    double total = 100;
+    int friends = 3;
+    double each = total / friends;
+    int agorot = (int)(each * 100);
+    Console.WriteLine(agorot);
+  explanation: "המרה `(int)` חלה רק על מה שמיד אחריה. `(int)each` חותך את 33.33 ל-33 עוד לפני הכפל, ולכן מודפס 3300. עם סוגריים, `(int)(each * 100)`, קודם כופלים ומקבלים 3333.33, ורק אז חותכים ל-3333."
+
+- id: cs.basics.casting.037
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    int a = 7;
+    double b = a;
+    Console.WriteLine(a / 2 + " " + b / 2);
+  options: ["3 3.5", "3.5 3.5", "3 3", "3.5 3"]
+  answer: 0
+  explanation: "`a` הוא `int`, ולכן `a / 2` הוא חילוק שלמים: 3. `b` קיבל את אותו ערך, אבל הוא `double`, ולכן `b / 2` הוא חילוק ממשי: 3.5. הטיפוס של המשתנה קובע את סוג החילוק."
+  optionExplanations:
+    "1": "`a` נשאר `int` גם אחרי שהעתקנו אותו ל-`b`."
+    "2": "`b` הוא `double`, ולכן החילוק שלו ממשי."
+    "3": "הסדר הפוך: החילוק השלם הוא של `a`, והוא מודפס ראשון."
+
+- id: cs.basics.casting.038
+  type: output
+  difficulty: 2
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    double d = double.Parse(Console.ReadLine());
+    int n = (int)d;
+    Console.WriteLine(n + d);
+  input: |
+    4.8
+  options: ["8.8", "9.6", "8", "9"]
+  answer: 0
+  explanation: "`double.Parse` הופך את הטקסט `4.8` למספר ממשי. `(int)d` חותך ל-4, אבל `d` עצמו לא משתנה ונשאר 4.8. לכן `n + d` הוא 4 + 4.8, כלומר 8.8."
+  optionExplanations:
+    "1": "ההמרה יוצרת ערך חדש ב-`n`. היא לא משנה את `d`."
+    "2": "חיבור של `int` ו-`double` נותן `double`, ולכן החלק העשרוני נשמר."
+    "3": "`(int)` חותך את 4.8 ל-4, ולא מעגל ל-5."
+
+- id: cs.basics.casting.039
+  type: single
+  difficulty: 2
+  prompt: "נתונים `int sum = 23, count = 4;`. איזו שורה מדפיסה את הממוצע המדויק, `5.75`?"
+  options:
+    - "`Console.WriteLine((double)sum / count);`"
+    - "`Console.WriteLine((double)(sum / count));`"
+    - "`Console.WriteLine(sum / count * 1.0);`"
+    - "`Console.WriteLine((int)((double)sum / count));`"
+  answer: 0
+  explanation: "צריך שלפחות אחד מהאגפים יהיה `double` לפני החילוק. `(double)sum` ממיר את `sum` לפני החילוק, ולכן החילוק ממשי ומתקבל 5.75."
+  optionExplanations:
+    "1": "הסוגריים גורמים לחילוק השלם לקרות קודם, ומתקבל 5. ההמרה מגיעה מאוחר מדי."
+    "2": "`sum / count` מחושב ראשון, כחילוק שלמים, ונותן 5. הכפל ב-1.0 רק הופך את 5 ל-`double`."
+    "3": "החילוק נכון, אבל `(int)` בחוץ חותך את 5.75 ל-5."
+
+- id: cs.basics.casting.040
+  type: truefalse
+  difficulty: 2
+  prompt: "אחרי השורה `double d = 7 / 2;` הערך של `d` הוא 3.5."
+  answer: false
+  explanation: "`7 / 2` הוא חילוק של שני `int`, ולכן התוצאה היא 3, ורק אז היא מומרת ל-`double`. הערך של `d` הוא 3. כדי לקבל 3.5 כותבים `7 / 2.0` או `(double)7 / 2`."
+
+- id: cs.basics.casting.041
+  type: truefalse
+  difficulty: 1
+  prompt: "הערך של הביטוי `int.Parse(\"12\") + int.Parse(\"3\")` הוא 15."
+  answer: true
+  explanation: "כל `int.Parse` הופך מחרוזת למספר שלם, ולכן מחברים 12 ו-3 ומקבלים 15. בלי `int.Parse`, `\"12\" + \"3\"` היה שרשור של מחרוזות, `\"123\"`."
+
+- id: cs.basics.casting.042
+  type: order
+  difficulty: 2
+  tags: [algorithm]
+  prompt: סדרו את השורות כך שהתוכנית תחלק 1000 שקלים בין 7 תלמידים, ותדפיס כמה שקלים ואגורות מקבל כל תלמיד.
+  code: |
+    int total = 1000, students = 7;
+    double each = (double)total / students;
+    int allAgorot = (int)(each * 100);
+    int shekels = allAgorot / 100;
+    int agorot = allAgorot % 100;
+    Console.WriteLine(shekels + " " + agorot);
+  output: "142 85"
+  anyOrder: [[4, 5]]
+  explanation: "קודם מחשבים את החלק של כל תלמיד כ-`double`: ‏142.857. כפל ב-100 והמרה ל-`int` נותנים את כל הסכום באגורות, 14285. אחר כך `/ 100` נותן את השקלים, ו-`% 100` את האגורות. את השורות של השקלים והאגורות אפשר לכתוב בכל סדר."
+
+- id: cs.basics.casting.043
+  type: bug
+  difficulty: 2
+  prompt: "התוכנית אמורה לקלוט שני ציונים ולהדפיס את הממוצע המדויק שלהם. למשל, עבור 90 ו-85 יודפס `87.5`. איזו שורה צריך לתקן?"
+  code: |
+    Console.WriteLine("Enter first grade:");
+    int a = int.Parse(Console.ReadLine());
+    Console.WriteLine("Enter second grade:");
+    int b = int.Parse(Console.ReadLine());
+    double avg = (a + b) / 2;
+    Console.WriteLine(avg);
+  answer: 5
+  fixed: |
+    Console.WriteLine("Enter first grade:");
+    int a = int.Parse(Console.ReadLine());
+    Console.WriteLine("Enter second grade:");
+    int b = int.Parse(Console.ReadLine());
+    double avg = (a + b) / 2.0;
+    Console.WriteLine(avg);
+  explanation: "`a + b` ו-`2` הם `int`, ולכן החילוק שלם, ועבור 90 ו-85 מתקבל 87. העובדה ש-`avg` הוא `double` לא עוזרת, כי החילוק כבר חושב. מתקנים עם `2.0` או עם `(double)(a + b) / 2`."
+
+- id: cs.basics.casting.044
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    double a = 10 / 4 * 2.0;
+    double b = 10 / 4.0 * 2;
+    Console.WriteLine(a + " " + b);
+  options: ["4 5", "5 5", "4 4", "5 4"]
+  answer: 0
+  explanation: "החישוב הולך משמאל לימין. ב-`a`, החילוק `10 / 4` קורה ראשון והוא חילוק שלמים: 2, וכפול 2.0 זה 4. ב-`b`, ‏`4.0` הופך את החילוק לממשי: 2.5, וכפול 2 זה 5. ה-`double` שמופיע מאוחר יותר לא מציל חילוק שכבר נעשה."
+  optionExplanations:
+    "1": "ב-`a` החילוק `10 / 4` מחושב לפני הכפל ב-2.0, ולכן הוא חילוק שלמים."
+    "2": "ב-`b` המספר `4.0` הוא `double`, ולכן החילוק ממשי."
+    "3": "הסדר הפוך: החילוק השלם נמצא ב-`a`."
+
+- id: cs.basics.casting.045
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    int x = (int)7.9 + (int)2.6;
+    Console.WriteLine(x);
+  options: ["9", "10", "11", "10.5"]
+  answer: 0
+  explanation: "כל המרה `(int)` חותכת את החלק העשרוני: 7.9 הופך ל-7, ו-2.6 הופך ל-2. לכן `x` הוא 9. שימו לב שזה שונה מ-`(int)(7.9 + 2.6)`, שנותן 10."
+  optionExplanations:
+    "1": "זו התוצאה של `(int)(7.9 + 2.6)`. כאן כל מספר נחתך לפני החיבור."
+    "2": "`(int)` לא מעגל. 7.9 הופך ל-7 ולא ל-8."
+    "3": "`x` הוא `int`, ולכן לא יכול להכיל חלק עשרוני."
+
+- id: cs.basics.casting.046
+  type: output
+  difficulty: 1
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int minutes = int.Parse(Console.ReadLine());
+    double hours = minutes / 60.0;
+    Console.WriteLine(hours);
+  input: |
+    135
+  options: ["2.25", "2", "2.15", "2.35"]
+  answer: 0
+  explanation: "`60.0` הוא `double`, ולכן החילוק ממשי: 135 דקות הן 2.25 שעות. 0.25 שעה היא רבע שעה, כלומר 15 דקות. המספר שאחרי הנקודה הוא חלק משעה, לא מספר הדקות."
+  optionExplanations:
+    "1": "החילוק ממשי בזכות `60.0`, ולכן החלק העשרוני נשמר."
+    "2": "‏2.15 נראה כמו \"שעתיים ו-15 דקות\", אבל זה לא ערך עשרוני של שעות. רבע שעה היא 0.25."
+    "3": "135 דקות הן 2 שעות ו-15 דקות, שהן 2.25 שעות."
