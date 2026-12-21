@@ -1153,3 +1153,91 @@
   optionExplanations:
     "1": "כתיבת כל תא בנפרד עובדת רק למערך של 4 בדיוק, ולא מתאימה למערך של 25 ציונים."
     "2": "המספר 4 הוא מספר קסם (Magic Number). אם גודל המערך ישתנה, הלולאה תדלג על איברים או תחרוג מהמערך. `prices.Length` תמיד נכון."
+
+- id: cs.collections.arrays.059
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int[] tickets = { 27, 14, 35, 8, 19, 8 };
+    int minIndex = 0;
+    for (int i = 1; i < tickets.Length; i++)
+    {
+        if (tickets[i] < tickets[minIndex])
+        {
+            minIndex = i;
+        }
+    }
+    Console.WriteLine(tickets[minIndex] + " " + (minIndex + 1));
+  options: ["8 4", "8 3", "8 6", "3 4"]
+  answer: 0
+  explanation: "שומרים את האינדקס של הקטן ביותר, ולא רק את הערך, כדי לדעת גם את המקום שלו. ה-8 הראשון נמצא באינדקס 3, כלומר במקום 4. בגלל `<` (ולא `<=`) ה-8 השני לא מחליף אותו."
+  optionExplanations:
+    "1": "3 הוא האינדקס. המקום בתור מתחיל מ-1, ולכן מדפיסים `minIndex + 1`."
+    "2": "עם `<` ה-8 השני לא קטן מה-8 הראשון, ולכן נשאר המקום של הראשון."
+    "3": "`tickets[minIndex]` הוא הערך שבתא, 8, ולא האינדקס."
+
+- id: cs.collections.arrays.060
+  type: bug
+  difficulty: 3
+  prompt: "הקוד אמור למחוק את האיבר באינדקס `pos` בהזזה שמאלה, לשים 0 בתא האחרון, ולהדפיס `12 40 33 0`. הוא מדפיס `40 33 33 0`. איזו שורה צריך לתקן?"
+  code: |
+    int[] queue = { 12, 25, 40, 33 };
+    int pos = 1;
+    for (int i = 0; i < queue.Length - 1; i++)
+    {
+        queue[i] = queue[i + 1];
+    }
+    queue[queue.Length - 1] = 0;
+    for (int i = 0; i < queue.Length; i++)
+    {
+        Console.Write(queue[i] + " ");
+    }
+  answer: 3
+  explanation: "במחיקה מזיזים רק את האיברים שאחרי המקום שנמחק, ולכן הלולאה מתחילה ב-`pos`. כשהיא מתחילה ב-0 גם 12 נדרס, למרות שהוא לפני המקום שנמחק."
+  fixed: |
+    int[] queue = { 12, 25, 40, 33 };
+    int pos = 1;
+    for (int i = pos; i < queue.Length - 1; i++)
+    {
+        queue[i] = queue[i + 1];
+    }
+    queue[queue.Length - 1] = 0;
+    for (int i = 0; i < queue.Length; i++)
+    {
+        Console.Write(queue[i] + " ");
+    }
+
+- id: cs.collections.arrays.061
+  type: output
+  difficulty: 2
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int[] queue = { 31, 6, 52, 17, 44 };
+    Console.WriteLine("Enter a ticket:");
+    int x = int.Parse(Console.ReadLine());
+    int pos = -1;
+    for (int i = 0; i < queue.Length; i++)
+    {
+        if (queue[i] == x)
+        {
+            pos = i;
+        }
+    }
+    if (pos == -1)
+    {
+        Console.WriteLine("Not found");
+    }
+    else
+    {
+        Console.WriteLine(pos + 1);
+    }
+  input: |
+    44
+  options: ["Enter a ticket:\n5", "Enter a ticket:\n4", "Enter a ticket:\nNot found", "5"]
+  answer: 0
+  explanation: "44 נמצא באינדקס 4, ולכן `pos` הוא 4 ומודפס המקום 5. ‏`-1` הוא ערך שלא יכול להיות אינדקס, ולכן הוא מסמן ש\"לא נמצא\" עד שמוצאים את המספר."
+  optionExplanations:
+    "1": "4 הוא האינדקס. התוכנית מדפיסה `pos + 1`, המקום כשסופרים מ-1."
+    "2": "44 נמצא במערך, ולכן `pos` כבר לא `-1`."
+    "3": "גם ההודעה `Enter a ticket:` מודפסת, לפני הקליטה."
