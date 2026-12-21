@@ -615,3 +615,114 @@
   output: "False True"
   anyOrder: [[1, [2, 14]]]
   explanation: "דגל (Flag) מתחיל ב-`true`, לפני הלולאה, ומשתנה ל-`false` ברגע שנמצאת ספרה אי-זוגית. הוא לא חוזר ל-`true`. `n = n / 10` נמצא בסוף הלולאה, אחרי הבדיקה: אם מקטינים קודם, ספרת האחדות לא נבדקת (ב-2483 ה-3 היה מתפספס). ה-`return` אחרי הלולאה, כשכל הספרות נבדקו."
+
+- id: cs.methods.defining-methods.034
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(Reverse(2580));
+    Console.WriteLine(IsMirror(363));
+    Console.WriteLine(IsMirror(330));
+
+    static int Reverse(int n)
+    {
+        int result = 0;
+        while (n > 0)
+        {
+            result = result * 10 + n % 10;
+            n = n / 10;
+        }
+        return result;
+    }
+
+    static bool IsMirror(int n)
+    {
+        return Reverse(n) == n;
+    }
+  options: ["852\nTrue\nFalse", "0852\nTrue\nFalse", "852\nTrue\nTrue", "8520\nTrue\nFalse"]
+  answer: 0
+  explanation: "`Reverse(2580)` בונה את המספר ההפוך ספרה אחרי ספרה: 0, 8, 85, 852. אפס בהתחלה של מספר שלם לא נשמר, ולכן מתקבל 852. ‏`IsMirror` משתמשת ב-`Reverse`: ההפוך של 363 שווה לו, וההפוך של 330 הוא 33."
+  optionExplanations:
+    "1": "`result` הוא `int`, ומספר שלם לא שומר אפסים בהתחלה. ‏`0 * 10 + 8` הוא פשוט 8."
+    "2": "ההפוך של 330 הוא 33, ולא 330, ולכן הוא לא מספר מראה."
+    "3": "הלולאה לוקחת כל פעם את ספרת האחדות `n % 10` ושמה אותה בסוף של `result`, ולכן הסדר מתהפך."
+
+- id: cs.methods.defining-methods.035
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(Fee(-300) + " " + Fee(-700) + " " + Fee(200));
+    Console.WriteLine(IsAllowed(100, -1095));
+    Console.WriteLine(IsAllowed(100, -1096));
+
+    static int Fee(int amount)
+    {
+        if (amount >= 0)
+        {
+            return 0;
+        }
+        if (amount >= -500)
+        {
+            return 2;
+        }
+        return 5;
+    }
+
+    static bool IsAllowed(int balance, int amount)
+    {
+        return balance + amount - Fee(amount) >= -1000;
+    }
+  options: ["2 5 0\nTrue\nFalse", "5 2 0\nTrue\nFalse", "2 5 0\nTrue\nTrue", "2 5 0\nFalse\nFalse"]
+  answer: 0
+  explanation: "משיכה היא מספר שלילי: ‎-300 גדול מ-‎-500 ולכן העמלה 2, ו-‎-700 קטן ממנו ולכן 5. ‏`IsAllowed` קוראת ל-`Fee`: ‏`100 - 1095 - 5` הוא ‎-1000, ועוד מותר. ‏`100 - 1096 - 5` הוא ‎-1001, ולכן לא."
+  optionExplanations:
+    "1": "במספרים שליליים, ‎-300 גדול מ-‎-500. לכן `-300 >= -500` מתקיים והעמלה היא 2."
+    "2": "גם העמלה נכנסת לחישוב: ‏`100 - 1096 - 5 = -1001`, וזה מתחת ל-‎-1000."
+    "3": "‏`100 - 1095 - 5 = -1000`, ו-`>=` כולל שוויון, ולכן הפעולה הראשונה מאושרת."
+
+- id: cs.methods.defining-methods.036
+  type: bug
+  difficulty: 2
+  prompt: "הפונקציה `GetGroup` אמורה להחזיר `Kids` לגילאי 6 עד 12 (כולל) ו-`Teens` לגילאי 13 עד 17. עבור 12 היא מחזירה `Teens`. איזו שורה צריך לתקן?"
+  code: |
+    Console.WriteLine(GetGroup(12));
+
+    static string GetGroup(int age)
+    {
+        if (age <= 5)
+        {
+            return "Toddlers";
+        }
+        if (age < 12)
+        {
+            return "Kids";
+        }
+        if (age <= 17)
+        {
+            return "Teens";
+        }
+        return "Adults";
+    }
+  answer: 9
+  explanation: "הטווח של `Kids` כולל את 12, ולכן צריך `age <= 12`. עם `<` הגיל 12 לא נכנס לתנאי, ממשיך לבדיקה הבאה ומקבל `Teens`. בבדיקת טווח שואלים: האם הגבול עצמו כלול?"
+  fixed: |
+    Console.WriteLine(GetGroup(12));
+
+    static string GetGroup(int age)
+    {
+        if (age <= 5)
+        {
+            return "Toddlers";
+        }
+        if (age <= 12)
+        {
+            return "Kids";
+        }
+        if (age <= 17)
+        {
+            return "Teens";
+        }
+        return "Adults";
+    }
