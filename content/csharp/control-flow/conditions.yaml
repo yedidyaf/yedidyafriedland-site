@@ -882,3 +882,416 @@
     "1": "התנאי `grade >= 90` נבדק רק אם התנאי הראשון נכשל, וכאן הוא מתקיים."
     "2": "בשרשרת `else if` רץ לכל היותר ענף אחד."
     "3": "95 גדול מ-55, ולכן ה-`else` לא רץ."
+
+- id: cs.control-flow.conditions.053
+  type: output
+  difficulty: 1
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int temp = int.Parse(Console.ReadLine());
+    if (temp >= 25)
+        Console.WriteLine("Shorts");
+    else
+        Console.WriteLine("Jeans");
+    Console.WriteLine("Go out");
+  input: |
+    25
+  options: ["Shorts\nGo out", "Jeans\nGo out", "Shorts", "Shorts\nJeans\nGo out"]
+  answer: 0
+  explanation: "`25 >= 25` אמת, כי `>=` כולל שוויון, ולכן רץ הענף של ה-`if` ומודפס `Shorts`. השורה האחרונה לא שייכת ל-`if` ולא ל-`else`, ולכן היא רצה תמיד, בכל קלט."
+  optionExplanations:
+    "1": "`Jeans` היה מודפס אילו התנאי היה `temp > 25`. האופרטור `>=` כולל את 25 עצמו."
+    "2": "`Go out` נמצאת אחרי ה-`if` וה-`else`, ולכן היא מודפסת בכל מקרה."
+    "3": "רק אחד מהענפים רץ: או ה-`if` או ה-`else`, אף פעם לא שניהם."
+
+- id: cs.control-flow.conditions.054
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int stock = 3;
+    int order = 5;
+    if (order <= stock)
+    {
+        stock = stock - order;
+        Console.WriteLine("Sent");
+    }
+    else
+    {
+        Console.WriteLine("Missing " + (order - stock));
+    }
+    Console.WriteLine(stock);
+  options: ["Missing 2\n3", "Sent\n-2", "Missing 2\n-2", "Missing -2\n3"]
+  answer: 0
+  explanation: "`5 <= 3` שקר, ולכן כל הבלוק של ה-`if` בסוגריים המסולסלים מדולג, כולל ההחסרה. רץ הבלוק של ה-`else` ומדפיס `5 - 3`, כלומר 2. `stock` לא השתנה, ולכן בסוף מודפס 3."
+  optionExplanations:
+    "1": "התנאי `order <= stock` שקר, כי 5 גדול מ-3, ולכן הבלוק של ה-`if` לא רץ."
+    "2": "ההחסרה `stock = stock - order` נמצאת בבלוק של ה-`if`, שלא רץ, ולכן `stock` נשאר 3."
+    "3": "בסוגריים מחושב `order - stock`, כלומר `5 - 3`, ולא `3 - 5`."
+
+- id: cs.control-flow.conditions.055
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    bool isRaining = false;
+    if (isRaining)
+        Console.WriteLine("Take an umbrella");
+    else
+        Console.WriteLine("Take sunglasses");
+  options: ["Take sunglasses", "Take an umbrella", "False", "Take an umbrella\nTake sunglasses"]
+  answer: 0
+  explanation: "משתנה מטיפוס `bool` יכול לשמש תנאי בעצמו, בלי השוואה. `isRaining` הוא `false`, ולכן ה-`if` לא מתקיים ורץ הענף של ה-`else`."
+  optionExplanations:
+    "1": "הענף של ה-`if` רץ רק כשהתנאי `true`, ו-`isRaining` הוא `false`."
+    "2": "התוכנית מדפיסה את הטקסט שבענף, ולא את הערך של המשתנה."
+    "3": "בדיוק אחד מהענפים רץ, אף פעם לא שניהם."
+
+- id: cs.control-flow.conditions.056
+  type: output
+  difficulty: 3
+  tags: [casting]
+  prompt: מה יודפס?
+  code: |
+    int a = 7;
+    int b = 2;
+    double avg = (a + b) / 2;
+    if (avg >= 4.5)
+        Console.WriteLine("High");
+    else
+        Console.WriteLine("Low");
+  options: ["Low", "High"]
+  answer: 0
+  explanation: "`a + b` ו-2 הם `int`, ולכן החילוק שלם: `9 / 2` הוא 4, והחלק העשרוני נחתך עוד לפני ההצבה. רק אז 4 עובר ל-`double` ונהיה 4.0. התנאי `4.0 >= 4.5` שקר, ולכן מודפס `Low`. כדי לקבל 4.5 צריך לחלק ב-`2.0` או להמיר ל-`double` לפני החילוק."
+  optionExplanations:
+    "1": "זה נכון רק אם `avg` היה 4.5. החילוק `9 / 2` הוא חילוק שלמים ונותן 4, למרות ש-`avg` מטיפוס `double`."
+
+- id: cs.control-flow.conditions.057
+  type: output
+  difficulty: 2
+  prompt: מה יודפס עבור הקלט הנתון?
+  code: |
+    int a = int.Parse(Console.ReadLine());
+    int b = int.Parse(Console.ReadLine());
+    if (a > b)
+        Console.WriteLine("First is bigger");
+    else
+        Console.WriteLine("Second is bigger");
+  input: |
+    6
+    6
+  options: ["Second is bigger", "First is bigger", "First is bigger\nSecond is bigger", "Equal"]
+  answer: 0
+  explanation: "`6 > 6` שקר, כי 6 לא גדול מעצמו. ה-`else` תופס כל מקרה שבו התנאי לא מתקיים, גם את השוויון, ולכן מודפס `Second is bigger` אף שהמספרים שווים. כשכותבים `if` / `else` כדאי לבדוק גם את מקרה הגבול."
+  optionExplanations:
+    "1": "`>` לא כולל שוויון, ולכן `6 > 6` שקר."
+    "2": "בדיוק אחד מהענפים רץ."
+    "3": "התוכנית לא בודקת שוויון, ואין בה הדפסה של `Equal`."
+
+- id: cs.control-flow.conditions.058
+  type: output
+  difficulty: 2
+  tags: [char]
+  prompt: מה יודפס?
+  code: |
+    char answer = 'Y';
+    if (answer == 'y')
+        Console.WriteLine("Saved");
+    else
+        Console.WriteLine("Cancelled");
+  options: ["Cancelled", "Saved", "Y", "Saved\nCancelled"]
+  answer: 0
+  explanation: "`'Y'` ו-`'y'` הם שני תווים שונים: לאות גדולה ולאות קטנה יש קוד מספרי שונה. לכן `answer == 'y'` שקר, ורץ הענף של ה-`else`."
+  optionExplanations:
+    "1": "ההשוואה בין תווים רגישה לגודל האות. `'Y'` אינו שווה ל-`'y'`."
+    "2": "התוכנית מדפיסה את הטקסט שבענף, ולא את התו."
+    "3": "בדיוק אחד מהענפים רץ."
+
+- id: cs.control-flow.conditions.059
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    string password = "abc123";
+    string typed = "ABC123";
+    if (typed == password)
+        Console.WriteLine("Welcome");
+    else
+        Console.WriteLine("Wrong password");
+  options: ["Wrong password", "Welcome", "False", "Welcome\nWrong password"]
+  answer: 0
+  explanation: "`==` בין שתי מחרוזות (string) משווה את התוכן שלהן, תו אחרי תו. ההשוואה רגישה לאותיות גדולות וקטנות, ולכן `\"ABC123\"` שונה מ-`\"abc123\"` ומודפס `Wrong password`."
+  optionExplanations:
+    "1": "ההשוואה רגישה לגודל האותיות: `A` ו-`a` הם תווים שונים."
+    "2": "התוכנית מדפיסה את הטקסט שבענף, ולא את תוצאת ההשוואה."
+    "3": "בדיוק אחד מהענפים רץ."
+
+- id: cs.control-flow.conditions.060
+  type: output
+  difficulty: 3
+  prompt: מה יודפס?
+  code: |
+    int x = 4;
+    if (x % 2 == 0)
+        x = x / 2;
+    else
+        x = x * 3 + 1;
+    if (x % 2 == 0)
+        x = x / 2;
+    else
+        x = x * 3 + 1;
+    Console.WriteLine(x);
+  options: ["1", "2", "4", "7"]
+  answer: 0
+  explanation: "יש כאן שני זוגות `if` / `else` נפרדים, והשני בודק את `x` אחרי השינוי של הראשון. 4 זוגי ולכן נהיה 2. אחר כך 2 זוגי ולכן נהיה 1. במעקב אחרי קוד חשוב לעדכן את ערך המשתנה אחרי כל שורה."
+  optionExplanations:
+    "1": "2 הוא הערך אחרי ה-`if` הראשון בלבד. ה-`if` השני נבדק בכל מקרה, ו-2 זוגי."
+    "2": "`x` משתנה כבר בתנאי הראשון, כי 4 זוגי."
+    "3": "7 מתקבל אם בשלב השני מחשבים `2 * 3 + 1`, אבל 2 זוגי ולכן רץ החילוק ב-2."
+
+- id: cs.control-flow.conditions.061
+  type: bug
+  difficulty: 1
+  prompt: "הקוד אמור להדפיס `Even` למספר זוגי ו-`Odd` למספר אי-זוגי. עבור 8 הוא מדפיס `Odd`. איזו שורה צריך לתקן?"
+  code: |
+    Console.WriteLine("Enter a number:");
+    int num = int.Parse(Console.ReadLine());
+    if (num % 2 == 1)
+        Console.WriteLine("Even");
+    else
+        Console.WriteLine("Odd");
+  answer: 3
+  explanation: "מספר זוגי הוא מספר שהשארית שלו בחילוק ב-2 היא 0. התנאי `num % 2 == 1` מתקיים דווקא למספרים אי-זוגיים חיוביים, ולכן ההודעות מתהפכות. מתקנים את התנאי ל-`num % 2 == 0`."
+  fixed: |
+    Console.WriteLine("Enter a number:");
+    int num = int.Parse(Console.ReadLine());
+    if (num % 2 == 0)
+        Console.WriteLine("Even");
+    else
+        Console.WriteLine("Odd");
+
+- id: cs.control-flow.conditions.062
+  type: bug
+  difficulty: 1
+  prompt: "הקוד קולט שני מספרים ואמור להדפיס את הגדול מביניהם. עבור 4 ו-9 הוא מדפיס 4. איזו שורה צריך לתקן?"
+  code: |
+    Console.WriteLine("Enter a number:");
+    int a = int.Parse(Console.ReadLine());
+    Console.WriteLine("Enter another number:");
+    int b = int.Parse(Console.ReadLine());
+    if (a > b)
+        Console.WriteLine(a);
+    else
+        Console.WriteLine(a);
+  answer: 8
+  explanation: "ה-`else` רץ כש-`a` לא גדול מ-`b`, כלומר כש-`b` הוא הגדול, ולכן שם צריך להדפיס את `b`. כאן שני הענפים מדפיסים `a`, והתנאי לא משנה כלום."
+  fixed: |
+    Console.WriteLine("Enter a number:");
+    int a = int.Parse(Console.ReadLine());
+    Console.WriteLine("Enter another number:");
+    int b = int.Parse(Console.ReadLine());
+    if (a > b)
+        Console.WriteLine(a);
+    else
+        Console.WriteLine(b);
+
+- id: cs.control-flow.conditions.063
+  type: bug
+  difficulty: 2
+  tags: [casting]
+  prompt: "הקוד אמור להדפיס `Excellent` כשהממוצע של שני הציונים גבוה מ-90. עבור 90 ו-91 (ממוצע 90.5) הוא מדפיס `Not yet`. איזו שורה צריך לתקן?"
+  code: |
+    Console.WriteLine("Enter the first grade:");
+    int g1 = int.Parse(Console.ReadLine());
+    Console.WriteLine("Enter the second grade:");
+    int g2 = int.Parse(Console.ReadLine());
+    double avg = (g1 + g2) / 2;
+    if (avg > 90)
+        Console.WriteLine("Excellent");
+    else
+        Console.WriteLine("Not yet");
+  answer: 5
+  explanation: "`(g1 + g2) / 2` הוא חילוק של שני `int`, ולכן `181 / 2` נותן 90 והחלק העשרוני נחתך, עוד לפני ההצבה ב-`double`. התנאי `90 > 90` שקר. חילוק ב-`2.0` הופך את החילוק לעשרוני ונותן 90.5."
+  fixed: |
+    Console.WriteLine("Enter the first grade:");
+    int g1 = int.Parse(Console.ReadLine());
+    Console.WriteLine("Enter the second grade:");
+    int g2 = int.Parse(Console.ReadLine());
+    double avg = (g1 + g2) / 2.0;
+    if (avg > 90)
+        Console.WriteLine("Excellent");
+    else
+        Console.WriteLine("Not yet");
+
+- id: cs.control-flow.conditions.064
+  type: bug
+  difficulty: 2
+  prompt: "הקוד אמור להדפיס `Free` כשהמחיר 0, ו-`Paid` בכל מחיר אחר. עבור מחיר 0 הוא מדפיס `Free` ואחריו `Paid`. איזו שורה צריך לתקן?"
+  code: |
+    int price = 0;
+    if (price == 0)
+        Console.WriteLine("Free");
+    else;
+        Console.WriteLine("Paid");
+  answer: 4
+  explanation: "הנקודה-פסיק אחרי `else` היא פקודה ריקה, והיא כל הגוף של ה-`else`. השורה שאחריה כבר לא שייכת ל-`else`, למרות ההזחה, ולכן היא רצה תמיד. אחרי `else` לא שמים `;`."
+  fixed: |
+    int price = 0;
+    if (price == 0)
+        Console.WriteLine("Free");
+    else
+        Console.WriteLine("Paid");
+
+- id: cs.control-flow.conditions.065
+  type: single
+  difficulty: 1
+  prompt: "בקוד עם `if` ו-`else` אחד אחריו, כמה מהענפים ירוצו?"
+  options:
+    - "בדיוק אחד מהם, תמיד"
+    - "לפעמים שניהם, כשהתנאי מתקיים"
+    - "לפעמים אף אחד מהם"
+    - "תלוי בכמה פקודות יש בכל ענף"
+  answer: 0
+  explanation: "אם התנאי מתקיים רץ הענף של ה-`if`, ואם לא, רץ הענף של ה-`else`. אין מצב שלישי: תנאי הוא תמיד `true` או `false`, ולכן רץ בדיוק ענף אחד."
+  optionExplanations:
+    "1": "כשהתנאי מתקיים, ה-`else` מדולג. שני הענפים לא רצים יחד לעולם."
+    "2": "בלי `else`, אכן ייתכן שלא ירוץ כלום. עם `else`, כל מקרה שבו התנאי שקר נתפס בו."
+    "3": "מספר הפקודות קובע מה רץ בתוך הענף, לא כמה ענפים רצים."
+
+- id: cs.control-flow.conditions.066
+  type: single
+  difficulty: 2
+  prompt: "עבור איזה קלט יודפס `B`?"
+  code: |
+    Console.WriteLine("Enter a number:");
+    int x = int.Parse(Console.ReadLine());
+    if (x % 4 == 0)
+        Console.WriteLine("A");
+    else
+        Console.WriteLine("B");
+  options: ["8", "0", "12", "10"]
+  answer: 3
+  explanation: "`B` מודפס כשהתנאי שקר, כלומר כש-`x` לא מתחלק ב-4 בלי שארית. `10 % 4` הוא 2, ולכן מודפס `B`. בשאר המספרים השארית היא 0."
+  optionExplanations:
+    "0": "`8 % 4` הוא 0, ולכן התנאי מתקיים ומודפס `A`."
+    "1": "גם 0 מתחלק ב-4: `0 % 4` הוא 0, ולכן מודפס `A`."
+    "2": "`12 % 4` הוא 0, ולכן מודפס `A`."
+
+- id: cs.control-flow.conditions.067
+  type: single
+  difficulty: 1
+  prompt: "רוצים ששתי פקודות ירוצו רק כשהתנאי של ה-`if` מתקיים. מה צריך לעשות?"
+  options:
+    - "לעטוף את שתי הפקודות בסוגריים מסולסלים `{ }` מיד אחרי התנאי"
+    - "להזיח את שתי הפקודות באותה הזחה מתחת ל-`if`"
+    - "לשים `;` מיד אחרי הסוגריים של התנאי"
+    - "לכתוב את שתי הפקודות לפני ה-`if`"
+  answer: 0
+  explanation: "בלי סוגריים מסולסלים, הגוף של `if` הוא רק הפקודה הראשונה שאחריו. בלוק (Block) בסוגריים מסולסלים הופך כמה פקודות לגוף אחד של התנאי."
+  optionExplanations:
+    "1": "ב-C# ההזחה לא משפיעה על המשמעות. רק הפקודה הראשונה שייכת ל-`if`, והשנייה רצה תמיד."
+    "2": "`;` אחרי התנאי הוא פקודה ריקה, והוא הופך לכל הגוף של ה-`if`."
+    "3": "פקודות לפני ה-`if` רצות תמיד, בלי קשר לתנאי."
+
+- id: cs.control-flow.conditions.068
+  type: single
+  difficulty: 3
+  prompt: "מהו המספר הקטן ביותר שעבורו יודפס `Big`?"
+  code: |
+    Console.WriteLine("Enter a number:");
+    int n = int.Parse(Console.ReadLine());
+    if (n / 10 > 3)
+        Console.WriteLine("Big");
+    else
+        Console.WriteLine("Small");
+  options: ["40", "31", "34", "4"]
+  answer: 0
+  explanation: "`n / 10` הוא חילוק שלמים, והוא גדול מ-3 רק כשהוא לפחות 4. עבור 39 מתקבל 3, ועבור 40 מתקבל 4. לכן 40 הוא המספר הקטן ביותר שמדפיס `Big`."
+  optionExplanations:
+    "1": "התשובה הזו מניחה ש-`31 / 10` הוא 3.1. בחילוק שלמים התוצאה היא 3, ו-`3 > 3` שקר."
+    "2": "`34 / 10` הוא 3 בחילוק שלמים, ו-3 לא גדול מ-3."
+    "3": "`4 / 10` הוא 0 בחילוק שלמים."
+
+- id: cs.control-flow.conditions.069
+  type: truefalse
+  difficulty: 1
+  prompt: "כל `if` חייב לבוא עם `else`."
+  answer: false
+  explanation: "`else` הוא לא חובה. `if` לבד מריץ את הגוף שלו רק כשהתנאי מתקיים, וכשהוא לא מתקיים לא קורה כלום, והתוכנית ממשיכה לשורה שאחריו. לעומת זאת, `else` לא יכול לבוא בלי `if` לפניו."
+
+- id: cs.control-flow.conditions.070
+  type: truefalse
+  difficulty: 2
+  prompt: "אחרי ההודעה `Enter a number:`, הקוד הבא מדפיס בדיוק שורה אחת לכל מספר שייקלט."
+  code: |
+    Console.WriteLine("Enter a number:");
+    int x = int.Parse(Console.ReadLine());
+    if (x > 0)
+        Console.WriteLine("positive");
+    if (x <= 0)
+        Console.WriteLine("not positive");
+  answer: true
+  explanation: "אלה שני משפטי `if` נפרדים, אבל התנאים שלהם משלימים זה את זה: כל מספר הוא או גדול מ-0 או קטן או שווה ל-0. לכן בדיוק אחד מהם מתקיים, והתנאי השני הוא בעצם `else`. עם `else` הקוד קצר וברור יותר."
+
+- id: cs.control-flow.conditions.071
+  type: order
+  difficulty: 1
+  tags: [algorithm]
+  prompt: "סדרו את השורות כך שהתוכנית תדפיס את ההפרש החיובי בין `a` ל-`b`."
+  code: |
+    int a = 3, b = 10;
+    int diff;
+    if (a > b)
+        diff = a - b;
+    else
+        diff = b - a;
+    Console.WriteLine(diff);
+  output: "7"
+  anyOrder: [[1, 2]]
+  explanation: "כדי שההפרש יהיה חיובי, מחסירים את הקטן מהגדול: אם `a` גדול, `a - b`, ואחרת `b - a`. ההדפסה באה אחרי ה-`if` וה-`else`, כי `diff` מקבל ערך רק בתוכם."
+
+- id: cs.control-flow.conditions.072
+  type: order
+  difficulty: 2
+  tags: [algorithm]
+  prompt: "סדרו את השורות כך שהתוכנית תחשב מחיר חניה: 12 ש״ח לכל שעה, וכל חלק של שעה נחשב שעה שלמה."
+  code: |
+    int minutes = 130;
+    int hours = minutes / 60;
+    if (minutes % 60 != 0)
+        hours = hours + 1;
+    int price = hours * 12;
+    Console.WriteLine(price);
+  output: "36"
+  explanation: "`130 / 60` בחילוק שלמים הוא 2, ונשארות 10 דקות. השארית שונה מ-0, ולכן מוסיפים שעה ומגיעים ל-3. רק אחרי התיקון מחשבים את המחיר: 3 × 12 = 36. אם מחשבים את המחיר לפני ה-`if`, יוצא 24."
+
+- id: cs.control-flow.conditions.073
+  type: cleaner
+  difficulty: 2
+  prompt: איזו גרסה נקייה יותר?
+  options:
+    - |
+      int age = 15;
+      int price;
+      if (age < 18)
+      {
+          price = 20;
+          Console.WriteLine("Price: " + price);
+      }
+      else
+      {
+          price = 35;
+          Console.WriteLine("Price: " + price);
+      }
+    - |
+      int age = 15;
+      int price;
+      if (age < 18)
+          price = 20;
+      else
+          price = 35;
+      Console.WriteLine("Price: " + price);
+  answer: 1
+  explanation: "בשני הענפים מופיעה אותה הדפסה בדיוק. פקודה שרצה בכל מקרה לא צריכה להיות בתוך ה-`if` וה-`else`: מוציאים אותה אחריהם, והקוד קצר יותר. אם ירצו לשנות את ההודעה, יצטרכו לשנות אותה רק במקום אחד."
+  optionExplanations:
+    "0": "ההדפסה זהה בשני הענפים. זה שכפול קוד (Duplicated Code), ושינוי בהודעה יחייב לתקן אותה פעמיים."

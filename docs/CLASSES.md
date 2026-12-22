@@ -51,7 +51,7 @@ When yedidya prepares a lesson, worksheet, quiz or exam for a class:
    - Stay inside what the class's own materials (its thread and files) teach, in the
      class's words (e.g. "לולאה עם זקיף", "פירוק מספר לספרות", "מונה וצובר", "דגל").
      Features the class has not learned go in the class's `exclude` list (ids in
-     `src/lib/concepts.ts`: do-while, switch, break-continue, foreach, char, string,
+     `src/lib/concepts.ts`: else-if, nested-if, do-while, switch, break-continue, foreach, char, string,
      string-methods, const, math, int-limits, increment-expression, other-numeric-types,
      convert, try-parse, composite-format, null-value, 2d-arrays, array-param,
      counting-array, sorting; add a new id there when a class lacks something else); questions that use them are hidden from the class page and its

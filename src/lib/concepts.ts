@@ -9,6 +9,10 @@ import type { Question } from './schema';
 export const CONCEPTS = {
   'do-while': { he: 'לולאת do-while', re: /\bdo\b\s*(?:\{|\n|$)|do-while/m },
   switch: { he: 'משפט switch', re: /\bswitch\b/ },
+  /** a chain of conditions: if ... else if ... */
+  'else-if': { he: 'שרשרת else if', re: /\belse\s+if\b/ },
+  /** an if inside the body of another if or else (in code) */
+  'nested-if': { he: 'תנאי מקונן', re: null },
   'break-continue': { he: 'break ו-continue', re: /\b(?:break|continue)\b/ },
   foreach: { he: 'foreach', re: /\bforeach\b/ },
   char: { he: 'הטיפוס char', re: /\bchar\b|'(?:[^'\\\n]|\\.)'/ },
@@ -52,6 +56,34 @@ function usesIncrementValue(code: string): boolean {
   return false;
 }
 
+/** An `if` statement inside the body of an if / else, with or without braces. */
+function usesNestedIf(code: string): boolean {
+  const stack: boolean[] = []; // one entry per open `{`: true when it is the body of an if / else
+  let bracelessBody = false; // the previous line was an if / else header without `{`
+  for (const raw of code.split('\n')) {
+    let line = raw.replace(/\/\/.*$/, '').replace(/"(?:[^"\\]|\\.)*"/g, '""').trim();
+    if (!line) continue;
+    while (line.startsWith('}')) {
+      stack.pop();
+      line = line.slice(1).trim();
+    }
+    if (!line) continue;
+    const insideCondition = bracelessBody || stack.includes(true);
+    const header = /^(?:else\s+)?if\s*\(|^else\b/.test(line);
+    if (/^if\s*\(/.test(line) && insideCondition) return true;
+    if (line === '{') {
+      stack.push(bracelessBody);
+      bracelessBody = false;
+      continue;
+    }
+    const opens = (line.match(/\{/g) ?? []).length - (line.match(/\}/g) ?? []).length;
+    for (let i = 0; i < opens; i++) stack.push(header);
+    // a header whose body follows on the next line (braceless, or `{` on its own line)
+    bracelessBody = header && opens <= 0 && !/;\s*$/.test(line);
+  }
+  return false;
+}
+
 const STRING_CALL = /\.(?:Substring|ToUpper|ToLower|IndexOf|LastIndexOf|Contains|Replace|Split|Trim|TrimStart|TrimEnd|StartsWith|EndsWith|CompareTo|ToCharArray|PadLeft|PadRight|Insert|Remove|ToString)\(|\b(?:string|char)\.[A-Z]\w*\(/;
 
 /** s.Length, s[i] on a variable declared as string, or a string method call. */
@@ -85,6 +117,11 @@ export function questionConcepts(q: Question): ConceptId[] {
     if (id === 'increment-expression') {
       // `count++` in an explanation is just a statement; a prompt about `++x` asks about its value
       if (usesIncrementValue(code) || /`(?:\+\+|--)\w+`|`\w+(?:\+\+|--)`/.test(q.prompt)) found.push(id);
+    } else if (id === 'else-if') {
+      // explanations of simple if / else may say "two separate ifs, not an else if chain"
+      if (re!.test(code) || re!.test(q.prompt)) found.push(id);
+    } else if (id === 'nested-if') {
+      if (usesNestedIf(code)) found.push(id);
     } else if (id === 'string-methods') {
       if (usesStringMethods(code)) found.push(id);
     } else if (id === 'null-value') {
