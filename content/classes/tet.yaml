@@ -18,8 +18,12 @@ topics:
     summary_he: int.Parse ו-double.Parse לקלט, המרה אוטומטית מ-int ל-double, Cast ל-int שחותך את החלק העשרוני, וחילוק שלמים.
   - ref: basics/operators
     summary_he: פעולות חשבון ושארית %, סדר פעולות, השמה מקוצרת (+=, -=, *=), ++ ו--, השוואות שנותנות bool, ו-&&, || ו-!.
+  - ref: control-flow/conditions
+    summary_he: תנאי פשוט עם if ו-else, בלוק בסוגריים מסולסלים, ותנאי שהוא השוואה או משתנה bool.
 # not learned yet (ids from src/lib/concepts.ts): questions that use these are hidden from the class
 exclude:
+  - else-if
+  - nested-if
   - do-while
   - switch
   - break-continue
@@ -38,4 +42,4 @@ exclude:
   - array-param
   - counting-array
   - sorting
-updated: 2026-12-16
+updated: 2026-12-22

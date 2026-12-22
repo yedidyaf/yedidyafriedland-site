@@ -58,6 +58,13 @@ describe('concepts', () => {
     expect(questionConcepts(q('counts[values[i]]++;'))).toContain('counting-array');
     expect(questionConcepts(q('Console.WriteLine("{0} + {1}", 1, 2);'))).toContain('composite-format');
     expect(questionConcepts(q('int x = 1;', { options: ['null', '1'] }))).not.toContain('null-value');
+    expect(questionConcepts(q('if (a > 1)\n    x = 1;\nelse if (a > 0)\n    x = 2;'))).toContain('else-if');
+    expect(questionConcepts(q('if (a > 1)\n    x = 1;\nelse\n    x = 2;'))).not.toContain('else-if');
+    expect(questionConcepts(q('if (a > 1)\n{\n    if (b > 1)\n        x = 1;\n}'))).toContain('nested-if');
+    expect(questionConcepts(q('if (a > 1)\n    if (b > 1)\n        x = 1;'))).toContain('nested-if');
+    expect(questionConcepts(q('if (a > 1) {\n    x = 1;\n} else {\n    if (b > 1) x = 2;\n}'))).toContain('nested-if');
+    expect(questionConcepts(q('if (a > 1)\n    x = 1;\nif (b > 1)\n    x = 2;\nelse;\nif (c > 1)\n    x = 3;'))).not.toContain('nested-if');
+    expect(questionConcepts(q('if (a > 1)\n{\n    x = 1;\n}\nelse if (b > 1)\n{\n    x = 2;\n}'))).not.toContain('nested-if');
   });
   it('a class hides questions that use what it excluded', () => {
     const yod = loadClasses(loadContent()).find((c) => c.id === 'yod')!;
