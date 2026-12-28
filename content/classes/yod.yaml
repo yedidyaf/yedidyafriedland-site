@@ -22,6 +22,8 @@ topics:
     summary_he: if, else if ו-else, תנאים מקוננים, ותנאים מורכבים עם && ו-||.
   - ref: control-flow/loops
     summary_he: for ו-while, מונה וצובר, לולאה עם זקיף, פירוק מספר לספרות, מקסימום, דגל, ולולאות מקוננות.
+  - ref: methods/defining-methods
+    summary_he: פונקציה שמקבלת ערכים ומחזירה תוצאה, return מול הדפסה, void, פונקציה שמחזירה bool, לולאה בתוך פונקציה ופונקציה שקוראת לפונקציה.
 # not learned yet (ids from src/lib/concepts.ts): questions that use these are hidden from the class
 exclude:
   - do-while
@@ -35,5 +37,14 @@ exclude:
   - int-limits
   - increment-expression
   - other-numeric-types
-note_he: השבוע מבחן על המרות, תנאים ולולאות. תרגלו המרות ל-double ול-int (קצב, ממוצע, שקלים ואגורות), לולאה עם זקיף, פירוק מספר לספרות, מונה, צובר ומקסימום, דגל ולולאות מקוננות.
-updated: 2026-12-20
+  - convert
+  - try-parse
+  - composite-format
+  - null-value
+  - string-methods
+  - 2d-arrays
+  - array-param
+  - counting-array
+  - sorting
+note_he: מתחילים פונקציות. תוך כדי חוזרים על פירוק זמן וספרות, בדיקת טווח וקליטה בתוך לולאה.
+updated: 2026-12-28
