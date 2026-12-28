@@ -726,3 +726,502 @@
         }
         return "Adults";
     }
+
+- id: cs.methods.defining-methods.037
+  type: output
+  difficulty: 1
+  prompt: מה יודפס?
+  code: |
+    int days = 25;
+    Console.WriteLine(WeeksPart(days) + " " + DaysPart(days));
+
+    static int WeeksPart(int total)
+    {
+        return total / 7;
+    }
+
+    static int DaysPart(int total)
+    {
+        return total % 7;
+    }
+  options: ["3 4", "4 3", "3 25", "3.57 4"]
+  answer: 0
+  explanation: "`WeeksPart` מחזירה כמה שבועות שלמים יש ב-25 ימים: 25 / 7 = 3. `DaysPart` מחזירה את השארית: 25 % 7 = 4. החילוק `/` נותן את החלק השלם ו-`%` נותן את מה שנשאר."
+  optionExplanations:
+    "1": "הסדר הפוך: החלק השלם הוא 3 והשארית היא 4."
+    "2": "`DaysPart` לא מחזירה את כל הימים, אלא רק את השארית אחרי השבועות השלמים."
+    "3": "חילוק בין שני מספרים מטיפוס `int` נותן מספר שלם, בלי חלק עשרוני."
+
+- id: cs.methods.defining-methods.038
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    int eggs = 50;
+    int packed = FullBoxes(eggs, 12) * 12;
+    Console.WriteLine(packed);
+    Console.WriteLine(eggs - packed);
+
+    static int FullBoxes(int items, int size)
+    {
+        return items / size;
+    }
+  options: ["48\n2", "50\n0", "4\n46", "48\n50"]
+  answer: 0
+  explanation: "`FullBoxes(50, 12)` מחזירה 4 (חילוק שלם). הערך שחזר נכנס לחישוב `4 * 12`, ולכן `packed` הוא 48 ונשארו 2 ביצים."
+  optionExplanations:
+    "1": "החילוק 50 / 12 הוא חילוק שלם ונותן 4, ולכן ההכפלה ב-12 לא מחזירה בדיוק ל-50."
+    "2": "`4` הוא הערך שהפונקציה מחזירה, אבל אותו ערך עוד מוכפל ב-12 לפני שנשמר ב-`packed`."
+    "3": "בשורה השנייה מודפס ההפרש `eggs - packed`, ולא `eggs`."
+
+- id: cs.methods.defining-methods.039
+  type: output
+  difficulty: 2
+  tags: [algorithm]
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(CountOdd(7185));
+
+    static int CountOdd(int num)
+    {
+        int count = 0;
+        while (num > 0)
+        {
+            int digit = num % 10;
+            if (digit % 2 == 1)
+            {
+                count++;
+            }
+            num = num / 10;
+        }
+        return count;
+    }
+  options: ["3", "1", "4", "13"]
+  answer: 0
+  explanation: "הפונקציה מפרקת את המספר לספרות וסופרת את האי-זוגיות. הספרות הן 5, 8, 1, 7, ומתוכן 5, 1 ו-7 אי-זוגיות. לכן חוזר 3."
+  optionExplanations:
+    "1": "`1` הוא מספר הספרות הזוגיות (רק 8). התנאי `digit % 2 == 1` בודק אי-זוגיות."
+    "2": "`4` הוא מספר כל הספרות. המונה גדל רק כשהתנאי מתקיים."
+    "3": "`13` הוא סכום הספרות האי-זוגיות. כאן יש מונה שגדל ב-1, ולא צובר."
+
+- id: cs.methods.defining-methods.040
+  type: output
+  difficulty: 2
+  prompt: מה יודפס עבור הקלט הנתון?
+  input: |
+    4
+    172
+    170
+    165
+    181
+  code: |
+    int n = int.Parse(Console.ReadLine());
+    int count = 0;
+    for (int i = 1; i <= n; i++)
+    {
+        int height = int.Parse(Console.ReadLine());
+        if (IsTall(height))
+        {
+            count++;
+        }
+    }
+    Console.WriteLine(count);
+
+    static bool IsTall(int height)
+    {
+        return height > 170;
+    }
+  options: ["2", "3", "4", "1"]
+  answer: 0
+  explanation: "המספר הראשון, 4, הוא כמות הגבהים. הפונקציה מחזירה `true` רק עבור גובה שגדול מ-170, ולכן נספרים 172 ו-181. הגובה 170 עצמו לא נספר, כי התנאי הוא `>` ולא `>=`."
+  optionExplanations:
+    "1": "3 היה מתקבל עם `>=`. כאן 170 לא גדול מ-170."
+    "2": "4 הוא מספר הסיבובים. המונה גדל רק כשהפונקציה מחזירה `true`."
+    "3": "שני גבהים גדולים מ-170: גם 172 וגם 181."
+
+- id: cs.methods.defining-methods.041
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    for (int i = 1; i <= 3; i++)
+    {
+        PrintRow(i);
+    }
+
+    static void PrintRow(int size)
+    {
+        for (int j = 1; j <= size; j++)
+        {
+            Console.Write("*");
+        }
+        Console.WriteLine();
+    }
+  options: ["*\n**\n***", "***\n***\n***", "***\n**\n*", "******"]
+  answer: 0
+  explanation: "הלולאה קוראת לפונקציה שלוש פעמים, ובכל פעם מעבירה ערך אחר: 1, 2 ואז 3. בכל קריאה `PrintRow` מדפיסה `size` כוכביות ויורדת שורה."
+  optionExplanations:
+    "1": "אורך השורה הוא הערך שמועבר בקריאה, `i`, והוא משתנה בכל סיבוב."
+    "2": "`i` עולה מ-1 ל-3, ולכן השורה הראשונה היא הקצרה ביותר."
+    "3": "בסוף כל קריאה יש `Console.WriteLine()` שמוריד שורה."
+
+- id: cs.methods.defining-methods.042
+  type: output
+  difficulty: 3
+  tags: [algorithm]
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(Find(35) + " " + Find(13));
+
+    static int Find(int n)
+    {
+        for (int d = 2; d < n; d++)
+        {
+            if (n % d == 0)
+            {
+                return d;
+            }
+        }
+        return n;
+    }
+  options: ["5 13", "7 13", "5 1", "35 13"]
+  answer: 0
+  explanation: "`return` מסיים את הפונקציה מיד, גם באמצע לולאה. עבור 35 המחלק הראשון שנמצא הוא 5, והוא חוזר. ל-13 אין מחלק בין 2 ל-12, ולכן הלולאה מסתיימת ומתבצע `return n`."
+  optionExplanations:
+    "1": "גם 7 מחלק את 35, אבל הפונקציה כבר הסתיימה כשהגיעה ל-5."
+    "2": "הלולאה מתחילה מ-2, ואם לא נמצא מחלק חוזר `n` עצמו, כלומר 13."
+    "3": "`return n` מתבצע רק אם הלולאה הסתיימה בלי `return`. עבור 35 זה לא קורה."
+
+- id: cs.methods.defining-methods.043
+  type: output
+  difficulty: 2
+  prompt: מה יודפס?
+  code: |
+    Console.WriteLine(IsFourDigits(1000));
+    Console.WriteLine(IsFourDigits(999));
+    Console.WriteLine(IsFourDigits(10000));
+
+    static bool IsFourDigits(int num)
+    {
+        return num >= 1000 && num <= 9999;
+    }
+  options: ["True\nFalse\nFalse", "False\nFalse\nFalse", "True\nFalse\nTrue", "True\nTrue\nFalse"]
+  answer: 0
+  explanation: "הפונקציה מחזירה את תוצאת התנאי עצמו. 1000 נמצא בטווח כי הבדיקה היא `>=`. המספר 999 קטן מדי ו-10000 גדול מדי."
+  optionExplanations:
+    "1": "עם `>=` הגבול 1000 כלול בטווח."
+    "2": "10000 גדול מ-9999, ולכן החלק השני של התנאי לא מתקיים."
+    "3": "ל-999 יש רק 3 ספרות, והוא קטן מ-1000."
+
+- id: cs.methods.defining-methods.044
+  type: output
+  difficulty: 3
+  tags: [algorithm]
+  prompt: מה יודפס?
+  code: |
+    int code = 604;
+    int digits = CountDigits(code);
+    Console.WriteLine(digits + " " + code);
+
+    static int CountDigits(int num)
+    {
+        int count = 0;
+        while (num > 0)
+        {
+            count++;
+            num = num / 10;
+        }
+        return count;
+    }
+  options: ["3 604", "3 0", "2 604", "10 604"]
+  answer: 0
+  explanation: "הפונקציה סופרת 3 ספרות. בתוכה `num` יורד עד 0, אבל `num` הוא עותק של הערך שהועבר, ולכן המשתנה `code` נשאר 604."
+  optionExplanations:
+    "1": "רק הפרמטר `num` הגיע ל-0. המשתנה `code` בתוכנית הראשית לא השתנה."
+    "2": "גם הספרה 0 שבאמצע נספרת: 604, אחר כך 60, אחר כך 6."
+    "3": "`10` הוא סכום הספרות. כאן המונה גדל ב-1 בכל סיבוב."
+
+- id: cs.methods.defining-methods.045
+  type: bug
+  difficulty: 1
+  tags: [compile-error]
+  prompt: "הפונקציה `Cube` אמורה להחזיר את המספר בחזקת 3, אבל הקוד לא מתקמפל. איזו שורה צריך לתקן?"
+  code: |
+    Console.WriteLine(Cube(2));
+
+    static void Cube(int n)
+    {
+        return n * n * n;
+    }
+  answer: 3
+  explanation: "הפונקציה מחזירה מספר שלם, ולכן טיפוס ההחזרה (Return type) בחתימה צריך להיות `int`. המילה `void` אומרת שהפונקציה לא מחזירה ערך."
+  fixed: |
+    Console.WriteLine(Cube(2));
+
+    static int Cube(int n)
+    {
+        return n * n * n;
+    }
+
+- id: cs.methods.defining-methods.046
+  type: bug
+  difficulty: 2
+  prompt: "הפונקציה `IsThreeDigits` אמורה להחזיר `true` לכל מספר בן 3 ספרות. עבור 100 היא מחזירה `false`. איזו שורה צריך לתקן?"
+  code: |
+    Console.WriteLine(IsThreeDigits(100));
+
+    static bool IsThreeDigits(int num)
+    {
+        if (num > 100 && num <= 999)
+        {
+            return true;
+        }
+        return false;
+    }
+  answer: 5
+  explanation: "100 הוא מספר בן 3 ספרות, ולכן הגבול התחתון צריך להיות כלול: `num >= 100`. בבדיקת טווח כדאי תמיד לבדוק את שני הגבולות עצמם."
+  fixed: |
+    Console.WriteLine(IsThreeDigits(100));
+
+    static bool IsThreeDigits(int num)
+    {
+        if (num >= 100 && num <= 999)
+        {
+            return true;
+        }
+        return false;
+    }
+
+- id: cs.methods.defining-methods.047
+  type: bug
+  difficulty: 2
+  prompt: "הפונקציה `Average4` אמורה להחזיר ממוצע מדויק, ולכן הקוד אמור להדפיס `5.5`. הוא מדפיס `5`. איזו שורה צריך לתקן?"
+  code: |
+    double result = Average4(4, 5, 7, 6);
+    Console.WriteLine(result);
+
+    static double Average4(int a, int b, int c, int d)
+    {
+        int sum = a + b + c + d;
+        return sum / 4;
+    }
+  answer: 7
+  explanation: "`sum` ו-4 הם שניהם `int`, ולכן החילוק שלם ונותן 5. רק אחר כך התוצאה הופכת ל-`double`, וזה מאוחר מדי. ממירים לפני החילוק: `(double)sum / 4`."
+  fixed: |
+    double result = Average4(4, 5, 7, 6);
+    Console.WriteLine(result);
+
+    static double Average4(int a, int b, int c, int d)
+    {
+        int sum = a + b + c + d;
+        return (double)sum / 4;
+    }
+
+- id: cs.methods.defining-methods.048
+  type: bug
+  difficulty: 2
+  tags: [algorithm]
+  prompt: "הפונקציה `MinDigit` אמורה להחזיר את הספרה הקטנה ביותר במספר, ולכן הקוד אמור להדפיס 3. הוא מדפיס 0. איזו שורה צריך לתקן?"
+  code: |
+    Console.WriteLine(MinDigit(5387));
+
+    static int MinDigit(int num)
+    {
+        int min = 0;
+        while (num > 0)
+        {
+            int digit = num % 10;
+            if (digit < min)
+            {
+                min = digit;
+            }
+            num = num / 10;
+        }
+        return min;
+    }
+  answer: 5
+  explanation: "אף ספרה לא קטנה מ-0, ולכן `min` לא מתעדכן אף פעם. כשמחפשים מינימום מתחילים מערך גדול. הספרה הגדולה ביותר היא 9, ולכן `int min = 9;`."
+  fixed: |
+    Console.WriteLine(MinDigit(5387));
+
+    static int MinDigit(int num)
+    {
+        int min = 9;
+        while (num > 0)
+        {
+            int digit = num % 10;
+            if (digit < min)
+            {
+                min = digit;
+            }
+            num = num / 10;
+        }
+        return min;
+    }
+
+- id: cs.methods.defining-methods.049
+  type: bug
+  difficulty: 2
+  prompt: "התוכנית קולטת 5 טמפרטורות ואמורה להדפיס כמה מהן גבוהות מ-30. היא תמיד מדפיסה 0. איזו שורה צריך לתקן?"
+  code: |
+    int count = 0;
+    for (int i = 1; i <= 5; i++)
+    {
+        Console.WriteLine("Enter a temperature:");
+        int temp = int.Parse(Console.ReadLine());
+        if (IsHot(i))
+        {
+            count++;
+        }
+    }
+    Console.WriteLine(count);
+
+    static bool IsHot(int degrees)
+    {
+        return degrees > 30;
+    }
+  answer: 6
+  explanation: "לפונקציה מועבר `i`, מספר הסיבוב (1 עד 5), ולא הטמפרטורה שנקלטה. לכן היא תמיד מחזירה `false`. צריך להעביר את הערך שרוצים לבדוק: `IsHot(temp)`."
+  fixed: |
+    int count = 0;
+    for (int i = 1; i <= 5; i++)
+    {
+        Console.WriteLine("Enter a temperature:");
+        int temp = int.Parse(Console.ReadLine());
+        if (IsHot(temp))
+        {
+            count++;
+        }
+    }
+    Console.WriteLine(count);
+
+    static bool IsHot(int degrees)
+    {
+        return degrees > 30;
+    }
+
+- id: cs.methods.defining-methods.050
+  type: single
+  difficulty: 1
+  prompt: "נתונה הפונקציה `static int ToGrams(double kilos)`. איזו שורה קוראת לה נכון ושומרת את התוצאה?"
+  options:
+    - "`int grams = ToGrams(2.5);`"
+    - "`int grams = ToGrams(double 2.5);`"
+    - "`ToGrams(2.5) = int grams;`"
+    - "`int grams = int ToGrams(2.5);`"
+  answer: 0
+  explanation: "בקריאה לפונקציה כותבים את שמה ובסוגריים רק את הערך. את הערך שחוזר שומרים במשתנה שנמצא משמאל ל-`=`."
+  optionExplanations:
+    "1": "את הטיפוס של הפרמטר כותבים רק בחתימה, לא בקריאה."
+    "2": "המשתנה שמקבל את הערך צריך להיות משמאל ל-`=`."
+    "3": "טיפוס ההחזרה נכתב רק בחתימה, לא לפני שם הפונקציה בקריאה."
+
+- id: cs.methods.defining-methods.051
+  type: single
+  difficulty: 2
+  prompt: "לאיזו פונקציה מתאים טיפוס ההחזרה `void`?"
+  options:
+    - "פונקציה שמציגה על המסך את לוח הכפל"
+    - "פונקציה שמחשבת מחיר אחרי הנחה, כדי להוסיף אותו לסכום הקנייה"
+    - "פונקציה שבודקת אם מספר מתחלק ב-5, כדי להשתמש בה בתוך `if`"
+    - "פונקציה שסופרת ספרות, כדי להשוות בין שני מספרים"
+  answer: 0
+  explanation: "`void` מתאים לפונקציה שמבצעת פעולה, כמו הדפסה, ואף אחד לא צריך ממנה ערך. כשהתוצאה דרושה להמשך התוכנית, הפונקציה צריכה להחזיר אותה עם `return`."
+  optionExplanations:
+    "1": "המחיר נכנס לחישוב נוסף, ולכן הפונקציה צריכה להחזיר `double`."
+    "2": "בתוך `if` צריך ערך, ולכן הפונקציה צריכה להחזיר `bool`."
+    "3": "כדי להשוות צריך את המספר עצמו, ולכן הפונקציה צריכה להחזיר `int`."
+
+- id: cs.methods.defining-methods.052
+  type: single
+  difficulty: 2
+  prompt: "הפונקציה `static bool IsFiveDigits(int num)` צריכה להחזיר `true` רק אם `num` הוא מספר חיובי בן 5 ספרות. איזו שורה מתאימה לגוף הפונקציה?"
+  options:
+    - "`return num >= 10000 && num <= 99999;`"
+    - "`return num == 5;`"
+    - "`return num > 10000 && num < 99999;`"
+    - "`return num >= 10000 || num <= 99999;`"
+  answer: 0
+  explanation: "המספר הקטן ביותר בן 5 ספרות הוא 10000 והגדול ביותר הוא 99999. המספר צריך להיות ביניהם, כולל שני הגבולות, ולכן משתמשים ב-`>=`, ב-`<=` וב-`&&`."
+  optionExplanations:
+    "1": "התנאי בודק אם המספר עצמו שווה ל-5, ולא כמה ספרות יש בו."
+    "2": "עם `>` ו-`<` הגבולות 10000 ו-99999 לא נכללים, למרות ששניהם בני 5 ספרות."
+    "3": "עם `||` התנאי מתקיים לכל מספר, כי כל מספר מקיים לפחות אחד משני החלקים."
+
+- id: cs.methods.defining-methods.053
+  type: truefalse
+  difficulty: 2
+  prompt: "הפונקציה הזו מתקמפלת."
+  tags: [compile-error]
+  code: |
+    static int Discount(int price)
+    {
+        if (price > 100)
+        {
+            return price - 20;
+        }
+    }
+  answer: false
+  explanation: "אם `price` לא גדול מ-100, הפונקציה מגיעה לסוף בלי `return`. פונקציה שטיפוס ההחזרה שלה `int` חייבת להחזיר ערך בכל מסלול, ולכן חסר `return price;` אחרי ה-`if`."
+
+- id: cs.methods.defining-methods.054
+  type: truefalse
+  difficulty: 1
+  prompt: "פונקציה שהוגדרה בתוכנית אבל אף אחד לא קרא לה, תרוץ פעם אחת בסוף התוכנית."
+  answer: false
+  explanation: "הגדרה של פונקציה רק מתארת מה היא עושה. הקוד שבתוכה רץ רק כשקוראים לה, ופעם אחת לכל קריאה."
+
+- id: cs.methods.defining-methods.055
+  type: order
+  difficulty: 2
+  tags: [algorithm]
+  prompt: "סדרו את השורות כך שהפונקציה `CountDigit` תחזיר כמה פעמים הספרה `digit` מופיעה במספר."
+  code: |
+    Console.WriteLine(CountDigit(57277, 7));
+    static int CountDigit(int num, int digit)
+    {
+        int count = 0;
+        while (num > 0)
+        {
+            if (num % 10 == digit)
+            {
+                count++;
+            }
+            num = num / 10;
+        }
+        return count;
+    }
+  output: "3"
+  anyOrder: [[1, [2, 14]]]
+  explanation: "מאפסים את המונה לפני הלולאה. בכל סיבוב בודקים את הספרה האחרונה עם `% 10`, ורק אחר כך מוחקים אותה עם `/ 10`. את `return` כותבים אחרי הלולאה, כדי שכל הספרות ייבדקו."
+
+- id: cs.methods.defining-methods.056
+  type: cleaner
+  difficulty: 2
+  prompt: איזו גרסה נקייה יותר?
+  options:
+    - |
+      Console.WriteLine(FinalPrice(200));
+      Console.WriteLine(FinalPrice(340));
+      Console.WriteLine(FinalPrice(90));
+
+      static double FinalPrice(int price)
+      {
+          return price * 0.9 + 15;
+      }
+    - |
+      Console.WriteLine(200 * 0.9 + 15);
+      Console.WriteLine(340 * 0.9 + 15);
+      Console.WriteLine(90 * 0.9 + 15);
+    - |
+      int price = 200;
+      Console.WriteLine(price * 0.9 + 15);
+      price = 340;
+      Console.WriteLine(price * 0.9 + 15);
+      price = 90;
+      Console.WriteLine(price * 0.9 + 15);
+  answer: 0
+  explanation: "הנוסחה כתובה פעם אחת, בתוך פונקציה עם שם שמסביר מה היא מחשבת. אם ההנחה או המשלוח ישתנו, מתקנים מקום אחד בלבד."
+  optionExplanations:
+    "1": "שכפול קוד (Duplicated Code): אותה נוסחה כתובה שלוש פעמים, וקל לשכוח לתקן אחת מהן."
+    "2": "יש משתנה עם שם ברור, אבל הנוסחה עדיין משוכפלת שלוש פעמים."

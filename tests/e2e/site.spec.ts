@@ -68,7 +68,7 @@ test('class page: current topic first, review set uses only learned topics', asy
   await expect(page.locator('a.class-link')).toHaveCount(3);
   await page.locator('a.class-link[href$="/class/yod/"]').click();
   await expect(page).toHaveURL(/\/class\/yod\/$/);
-  await expect(page.locator('.current h2')).toContainText('לולאות');
+  await expect(page.locator('.current h2')).toContainText('הגדרת מתודות');
   // later topics of the language are not on the page
   await expect(page.getByText('מחלקות ואובייקטים')).toHaveCount(0);
   const review = page.getByRole('link', { name: /סט חזרה/ });
